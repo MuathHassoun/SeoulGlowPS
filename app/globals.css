@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+
+  --primary: #8e4a58;
+  --primary-hover: #733a47;
+  --text: #593b43;
+  --muted: #7d646a;
+  --dusty-rose: #c58f98;
+  --rose-blush: #e8c7c8;
+  --beige: #ede1d7;
+  --background: #fff9f5;
+  --surface: #ffffff;
+  --divider: #e6d5d3;
+  --input-border: #9c8389;
+  --success: #3f6b4f;
+  --warning: #8a5a00;
+  --error: #b3261e;
+}
+
+@theme inline {
+  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-dusty-rose: var(--dusty-rose);
+  --color-rose-blush: var(--rose-blush);
+  --color-beige: var(--beige);
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-divider: var(--divider);
+  --color-input-border: var(--input-border);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+}
+
+@layer base {
+  html,
+  body {
+    min-height: 100%;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--text);
+    font-family: "DM Sans", "Avenir Next", Avenir, Arial, sans-serif;
+  }
+
+  h1,
+  h2,
+  h3 {
+    color: var(--text);
+    font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+    font-optical-sizing: auto;
+  }
+
+  ::selection {
+    background-color: var(--rose-blush);
+    color: var(--text);
+  }
+}
+
+@layer components {
+  .luxury-hero {
+    background:
+      radial-gradient(ellipse at 78% 42%, color-mix(in srgb, var(--rose-blush) 72%, transparent), transparent 34%),
+      linear-gradient(118deg, var(--background) 0%, var(--beige) 100%);
+  }
+
+  .luxury-card {
+    border: 1px solid var(--divider);
+    background: var(--surface);
+    box-shadow: 0 14px 38px color-mix(in srgb, var(--text) 8%, transparent);
+  }
+
+  .brand-header-shadow {
+    box-shadow: 0 4px 18px color-mix(in srgb, var(--text) 5%, transparent);
+  }
+
+  .brand-cta-shadow {
+    box-shadow: 0 12px 28px color-mix(in srgb, var(--primary) 22%, transparent);
+  }
+}

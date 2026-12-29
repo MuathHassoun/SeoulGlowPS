@@ -1,0 +1,17 @@
+1. To connect with the db from my local terminal:
+Path: muath-hassoun@muath-hassoun-Vostro-3500:~/VS_StormProjects/SeoulGlow$
+Write: psql 'postgresql://neondb_owner:npg_OMoyQKdE2fY5@ep-weathered-bread-b5ad71so-pooler.c-7.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require'
+
+2. ESLint run
+npm run lint
+
+3. npm build 
+npm run build
+
+4. run seed file
+\i seed.sql
+
+5. create a secret code
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+
+openssl rand -base64 48
