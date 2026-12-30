@@ -54,7 +54,7 @@ export default function ProfileSidebar({
       : links;
 
   return (
-    <aside className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 flex min-w-0 items-center gap-1 rounded-2xl border border-white/70 bg-surface/85 p-2 shadow-[0_12px_40px_rgba(55,35,40,0.2)] backdrop-blur-2xl lg:sticky lg:top-20 lg:inset-auto lg:block lg:rounded-2xl lg:border-divider lg:bg-surface lg:p-4 lg:shadow-sm lg:backdrop-blur-none">
+    <aside className="hidden min-w-0 rounded-2xl border border-divider bg-surface p-4 shadow-sm lg:sticky lg:top-20 lg:block lg:backdrop-blur-none">
       <Link
         href="/profile"
         aria-label="My profile"
@@ -80,18 +80,18 @@ export default function ProfileSidebar({
 
       <div className="my-4 hidden border-t border-[var(--divider)] lg:block" />
 
-      <nav aria-label="Account navigation" className="min-w-0 flex-1 lg:flex-none">
+      <nav aria-label="Account navigation" className="min-w-0 flex-1">
         <p className="mb-2 hidden px-3 text-xs font-semibold uppercase tracking-wider text-[var(--muted)] lg:block">
           Account
         </p>
 
-        <ul className="flex snap-x snap-mandatory gap-1 overflow-x-auto lg:block lg:space-y-1">
+        <ul className="space-y-1">
           {navLinks.map(({ href, label, icon: Icon }) => (
             <li key={href}>
               <Link
                 href={href}
                 aria-current={active === 'settings' && href === '/settings' ? 'page' : undefined}
-                className={`${navigationLinkClass} min-h-12 shrink-0 snap-start flex-col justify-center gap-1 px-3 py-1.5 text-[10px] leading-tight sm:text-xs lg:min-h-11 lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:py-2.5 lg:text-sm ${
+                className={`${navigationLinkClass} min-h-11 w-full px-3 py-2.5 text-sm ${
                   active === 'settings' && href === '/settings'
                     ? 'bg-[var(--beige)] text-text'
                     : ''
@@ -103,7 +103,7 @@ export default function ProfileSidebar({
                   className="shrink-0 text-[var(--muted)] transition-colors group-hover:text-text"
                 />
 
-                <span className="whitespace-nowrap lg:flex-1">{label}</span>
+                <span className="whitespace-nowrap flex-1">{label}</span>
 
                 <ChevronRight
                   size={15}
@@ -121,11 +121,11 @@ export default function ProfileSidebar({
       <button
         type="button"
         onClick={onLogout}
-        className="flex min-h-12 shrink-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl px-2 py-1.5 text-[10px] font-semibold leading-tight text-error transition-colors hover:bg-error/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-error sm:text-xs lg:min-h-11 lg:w-full lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:py-2.5 lg:text-sm"
+        className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-error transition-colors hover:bg-error/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-error"
       >
         <LogOut size={18} aria-hidden="true" />
 
-        <span className="whitespace-nowrap">Logout</span>
+        <span>Logout</span>
       </button>
     </aside>
   );

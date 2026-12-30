@@ -6,6 +6,7 @@ import StoreProvider from '@/store/StoreProvider';
 import WishlistSync from '@/store/WishlistSync';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
+import AccountMobileNav from '@/components/profile/AccountMobileNav';
 
 export const metadata: Metadata = {
   title: 'SeoulGlow',
@@ -28,6 +29,7 @@ export default function RootLayout({
             <WishlistSync />
             <Header />
             <main className="flex-1">{children}</main>
+            <AccountMobileNav />
             <Footer />
           </StoreProvider>
         </Suspense>
