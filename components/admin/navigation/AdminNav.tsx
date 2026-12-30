@@ -103,7 +103,7 @@ export default function AdminNav() {
 
     return (
         <>
-        <nav aria-label="Admin mobile" className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 grid grid-cols-5 gap-1 overflow-hidden rounded-2xl border border-white/70 bg-surface/90 p-2 shadow-[0_12px_40px_rgba(55,35,40,0.2)] backdrop-blur-2xl lg:hidden">
+        <nav aria-label="Admin mobile" className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 grid grid-cols-5 gap-1 overflow-visible rounded-2xl border border-white/70 bg-surface/90 p-2 shadow-[0_12px_40px_rgba(55,35,40,0.2)] backdrop-blur-2xl lg:hidden">
             {mobilePrimary.map(({ href, mobileLabel, Icon, exact }) => {
                 const active = pathname === href || (!exact && pathname.startsWith(`${href}/`));
                 return <Link key={href} href={href} aria-current={active ? 'page' : undefined} onClick={() => setMoreOpen(false)} className={`flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10px] font-semibold leading-tight ${active ? 'bg-primary text-white shadow-sm' : 'text-muted hover:bg-beige hover:text-text'}`}><Icon size={18} aria-hidden="true" /><span className="truncate">{mobileLabel}</span></Link>;

@@ -8,6 +8,8 @@ import { listAdminMonitorReports, MONITOR_REPORT_STATUSES } from '@/lib/monitor-
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
+export const instant = false;
+
 export default async function AdminMonitorReportsPage({ searchParams }: Props) {
   await requireAdminPage();
   const { status, page, offset } = parseListParams(await searchParams);
