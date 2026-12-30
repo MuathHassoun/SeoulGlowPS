@@ -1,7 +1,7 @@
 // Original SeoulGlow illustration for the new-customer experience.
 export default function SignupIllustration() {
   return (
-    <svg viewBox="0 0 780 560" className="h-auto w-full" role="img" aria-label="A curated SeoulGlow skincare gift set">
+    <svg viewBox="0 0 780 560" className="h-auto w-full scale-[1.14]" role="img" aria-label="A curated SeoulGlow skincare gift set">
       <defs>
         <linearGradient id="signupBottle" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="var(--surface)" />

@@ -1,9 +1,9 @@
 // app/admin/orders/page.tsx
 import Link from 'next/link';
 import { Suspense } from 'react';
-import AdminPager from '@/components/admin/AdminPager';
-import OrderControls from '@/components/admin/OrderControls';
-import AdminLoading from '@/components/admin/AdminLoading';
+import AdminPager from '@/components/admin/shared/AdminPager';
+import OrderControls from '@/components/admin/orders/OrderControls';
+import AdminLoading from '@/components/admin/shared/AdminLoading';
 import { requireAdminPage } from '@/lib/admin-auth';
 import { ADMIN_PAGE_SIZE, ORDER_STATUSES, listOrders, parseListParams } from '@/lib/admin-data';
 import { formatDate, formatPrice } from '@/lib/format';

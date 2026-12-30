@@ -1,8 +1,9 @@
 // app/admin/layout.tsx
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import AdminLoading from '@/components/admin/AdminLoading';
-import AdminNav from '@/components/admin/AdminNav';
+import AdminLoading from '@/components/admin/shared/AdminLoading';
+import AdminNav from '@/components/admin/navigation/AdminNav';
+import WorkspaceHeader from '@/components/layout/WorkspaceHeader';
 import { requireAdminPage } from '@/lib/admin-auth';
 
 export const metadata: Metadata = {
@@ -10,19 +11,17 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+export const instant = false;
+
 async function AdminShell({ children }: { children: React.ReactNode }) {
   const admin = await requireAdminPage();
 
   return (
     <div className="min-h-[60vh] bg-[var(--background)]">
-      <div className="mx-auto max-w-350 px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
-        <header className="mb-7">
-          <p className="text-sm font-medium text-[var(--muted)]">Administration</p>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-text sm:text-3xl">Admin panel</h1>
-          <p className="mt-2 text-sm text-[var(--muted)]">Signed in as {admin.full_name}</p>
-        </header>
+      <div className="mx-auto max-w-350 px-4 py-5 pb-28 sm:px-6 sm:py-8 sm:pb-28 lg:px-8 lg:pb-10">
+        <WorkspaceHeader role="admin" name={admin.full_name} />
 
-        <div className="grid items-start gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
+        <div className="grid items-start gap-6 lg:grid-cols-[238px_minmax(0,1fr)]">
           <AdminNav />
           <div className="min-w-0">{children}</div>
         </div>

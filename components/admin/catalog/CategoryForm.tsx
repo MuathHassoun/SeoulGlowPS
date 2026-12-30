@@ -3,8 +3,9 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { CheckboxField, Field, FormError, inputClass, primaryButtonClass, secondaryButtonClass, slugify } from './fields';
-import { sendJson } from './patch';
+import { CheckboxField, Field, FormError, inputClass, primaryButtonClass, secondaryButtonClass, slugify } from '@/components/admin/shared/fields';
+import ImageUrlField from '@/components/admin/shared/ImageUrlField';
+import { sendJson } from '@/components/admin/shared/patch';
 
 export interface CategoryFormValues {
   name: string;
@@ -102,16 +103,7 @@ export default function CategoryForm({ mode, categoryId, parents, initial }: Pro
         />
       </Field>
 
-      <Field label="Image URL" htmlFor="cat-image">
-        <input
-          id="cat-image"
-          type="url"
-          placeholder="https://..."
-          value={values.image_url}
-          onChange={(e) => set('image_url', e.target.value)}
-          className={inputClass}
-        />
-      </Field>
+      <ImageUrlField id="cat-image" label="Category image" value={values.image_url} onChange={(value) => set('image_url', value)} />
 
       <CheckboxField id="cat-active" label="Visible in store" checked={values.is_active} onChange={(v) => set('is_active', v)} />
 

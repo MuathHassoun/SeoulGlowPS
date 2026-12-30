@@ -1,9 +1,9 @@
 // app/admin/categories/[id]/page.tsx
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
-import AdminLoading from '@/components/admin/AdminLoading';
-import CategoryForm from '@/components/admin/CategoryForm';
-import DeleteButton from '@/components/admin/DeleteButton';
+import AdminLoading from '@/components/admin/shared/AdminLoading';
+import CategoryForm from '@/components/admin/catalog/CategoryForm';
+import DeleteButton from '@/components/admin/shared/DeleteButton';
 import { requireAdminPage } from '@/lib/admin-auth';
 import { getCategoryAdmin, listCategoryOptions } from '@/lib/admin-data';
 

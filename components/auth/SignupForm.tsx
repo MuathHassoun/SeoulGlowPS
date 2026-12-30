@@ -21,7 +21,7 @@ export default function SignupForm() {
   const clearError = (key: keyof Errors) => () =>
     setErrors((prev) => (prev[key] ? { ...prev, [key]: undefined } : prev));
 
-  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+  function onSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     const values = readForm(e.currentTarget, ['name', 'email', 'password', 'confirm']);
     const name = values.name.trim();
@@ -41,46 +41,48 @@ export default function SignupForm() {
 
   return (
     <form onSubmit={onSubmit} noValidate>
-      <AuthField
-        label="Name"
-        name="name"
-        icon={User}
-        placeholder="Your name"
-        autoComplete="name"
-        error={errors.name}
-        onChange={clearError('name')}
-      />
-      <AuthField
-        label="Email address"
-        name="email"
-        type="email"
-        icon={Mail}
-        placeholder="name@example.com"
-        autoComplete="email"
-        error={errors.email}
-        onChange={clearError('email')}
-      />
-      <AuthField
-        label="Password"
-        name="password"
-        type="password"
-        icon={Lock}
-        placeholder="Create a password"
-        hint={`At least ${MIN_PASSWORD_LENGTH} characters`}
-        autoComplete="new-password"
-        error={errors.password}
-        onChange={clearError('password')}
-      />
-      <AuthField
-        label="Confirm password"
-        name="confirm"
-        type="password"
-        icon={ShieldCheck}
-        placeholder="Repeat your password"
-        autoComplete="new-password"
-        error={errors.confirm}
-        onChange={clearError('confirm')}
-      />
+      <div className="grid gap-x-4 sm:grid-cols-2">
+        <AuthField
+          label="Name"
+          name="name"
+          icon={User}
+          placeholder="Your name"
+          autoComplete="name"
+          error={errors.name}
+          onChange={clearError('name')}
+        />
+        <AuthField
+          label="Email address"
+          name="email"
+          type="email"
+          icon={Mail}
+          placeholder="name@example.com"
+          autoComplete="email"
+          error={errors.email}
+          onChange={clearError('email')}
+        />
+        <AuthField
+          label="Password"
+          name="password"
+          type="password"
+          icon={Lock}
+          placeholder="Create a password"
+          hint={`At least ${MIN_PASSWORD_LENGTH} characters`}
+          autoComplete="new-password"
+          error={errors.password}
+          onChange={clearError('password')}
+        />
+        <AuthField
+          label="Confirm password"
+          name="confirm"
+          type="password"
+          icon={ShieldCheck}
+          placeholder="Repeat your password"
+          autoComplete="new-password"
+          error={errors.confirm}
+          onChange={clearError('confirm')}
+        />
+      </div>
 
       <FormAlert message={formError} />
 

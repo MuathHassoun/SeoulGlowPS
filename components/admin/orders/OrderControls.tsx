@@ -2,7 +2,7 @@
 'use client';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { patchJson } from './patch';
+import { patchJson } from '@/components/admin/shared/patch';
 
 const STATUSES = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
 const PAYMENT_STATUSES = ['unpaid', 'paid', 'refunded', 'failed'];

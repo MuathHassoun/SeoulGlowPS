@@ -27,7 +27,7 @@ export async function POST(request: Request) {
   if (password.length < MIN_PASSWORD_LENGTH || password.length > MAX_PASSWORD) {
     return fail(`Password must be ${MIN_PASSWORD_LENGTH}-${MAX_PASSWORD} characters`, 400);
   }
-  if (role !== 'admin' && role !== 'customer') return fail('Invalid role', 400);
+  if (role !== 'admin' && role !== 'monitor' && role !== 'customer') return fail('Invalid role', 400);
   if (typeof isActive !== 'boolean') return fail('Invalid status', 400);
   if (phone && phone.length > 30) return fail('Phone number is too long', 400);
 

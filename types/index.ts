@@ -4,7 +4,7 @@ export interface User {
   full_name: string;
   email: string;
   phone?: string | null;
-  role: 'admin' | 'customer';
+  role: 'admin' | 'monitor' | 'customer';
   created_at: string;
   birthday?: string | null;
   avatar_url?: string | null;

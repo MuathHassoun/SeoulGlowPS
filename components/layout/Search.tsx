@@ -2,13 +2,11 @@
 'use client';
 import React, { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
-import { Clock, SearchIcon, TrendingUp, X } from 'lucide-react';
+import { Clock, SearchIcon, X } from 'lucide-react';
 
 const RECENT_KEY = 'seoulglow:recent-searches';
 const MAX_RECENT = 5;
-const RECOMMENDED = ['Iphone', 'Samsung', 'Apple', 'Macbook', 'Headphones', 'Smart watch'];
-
-type Suggestion = { text: string; kind: 'recent' | 'recommended' };
+type Suggestion = { text: string };
 
 const EMPTY: string[] = [];
 let cache: string[] | null = null;
@@ -58,14 +56,9 @@ export default function Search() {
     const recent = useSyncExternalStore(subscribe, read, () => EMPTY);
 
     const q = value.trim().toLowerCase();
-    const suggestions: Suggestion[] = [
-        ...recent
-            .filter((s) => !q || s.toLowerCase().includes(q))
-            .map((text): Suggestion => ({ text, kind: 'recent' })),
-        ...RECOMMENDED.filter(
-            (s) => (!q || s.toLowerCase().includes(q)) && !recent.some((r) => r.toLowerCase() === s.toLowerCase())
-        ).map((text): Suggestion => ({ text, kind: 'recommended' })),
-    ];
+    const suggestions: Suggestion[] = recent
+        .filter((s) => !q || s.toLowerCase().includes(q))
+        .map((text) => ({ text }));
 
     const close = useCallback(() => {
         setOpen(false);
@@ -125,7 +118,7 @@ export default function Search() {
                     ref={inputRef}
                     className="min-w-0 flex-1 rounded-lg bg-surface py-2 pl-4 text-sm text-text focus:border-none focus:outline-none focus:ring-0 sm:pl-6 sm:text-base md:pl-8"
                     type="text"
-                    placeholder="Iphone, Samsung, Apple, Macbook..."
+                    placeholder="Search products..."
                     aria-label="Search products"
                     role="combobox"
                     aria-expanded={showList}
@@ -144,7 +137,7 @@ export default function Search() {
                     onKeyDown={onKeyDown}
                 />
                 <button
-                    className="flex shrink-0 cursor-pointer items-center gap-2 bg-primary px-4 py-2.5 text-white transition hover:bg-primary-hover sm:px-6 lg:px-7"
+                    className="flex shrink-0 cursor-pointer items-center gap-2 bg-primary px-2.5 py-2.5 text-white transition hover:bg-primary-hover sm:px-4 lg:px-6"
                     type="submit"
                     aria-label="Search"
                 >
@@ -161,10 +154,9 @@ export default function Search() {
                     className="absolute left-0 right-0 top-full z-50 mt-2 max-h-80 overflow-y-auto rounded-lg border border-divider bg-surface py-1 text-left text-text shadow-lg"
                 >
                     {suggestions.map((s, i) => {
-                        const Icon = s.kind === 'recent' ? Clock : TrendingUp;
                         return (
                             <li
-                                key={`${s.kind}-${s.text}`}
+                                key={s.text}
                                 id={optionId(i)}
                                 role="option"
                                 aria-selected={i === active}
@@ -180,23 +172,19 @@ export default function Search() {
                                     onClick={() => submit(s.text)}
                                     className="flex cursor-pointer min-w-0 flex-1 items-center gap-3 text-left"
                                 >
-                                    <Icon className="size-4 shrink-0 text-dusty-rose" aria-hidden />
+                                    <Clock className="size-4 shrink-0 text-dusty-rose" aria-hidden />
                                     <span className="truncate">{s.text}</span>
-                                    <span className="sr-only">
-                                        {s.kind === 'recent' ? '(recent search)' : '(recommended)'}
-                                    </span>
+                                    <span className="sr-only">(recent search)</span>
                                 </button>
-                                {s.kind === 'recent' && (
-                                    <button
-                                        type="button"
-                                        tabIndex={-1}
-                                        aria-label={`Remove ${s.text} from recent searches`}
-                                        onClick={() => removeRecent(s.text)}
-                                        className="grid size-7 shrink-0 place-items-center rounded-full text-dusty-rose hover:bg-beige hover:text-text"
-                                    >
-                                        <X className="size-4" />
-                                    </button>
-                                )}
+                                <button
+                                    type="button"
+                                    tabIndex={-1}
+                                    aria-label={`Remove ${s.text} from recent searches`}
+                                    onClick={() => removeRecent(s.text)}
+                                    className="grid size-7 shrink-0 place-items-center rounded-full text-dusty-rose hover:bg-beige hover:text-text"
+                                >
+                                    <X className="size-4" />
+                                </button>
                             </li>
                         );
                     })}

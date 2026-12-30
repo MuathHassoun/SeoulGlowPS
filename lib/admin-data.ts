@@ -25,6 +25,7 @@ export interface DashboardStats {
   revenue: number;
   activeProducts: number;
   lowStock: number;
+  openMonitorReports: number;
 }
 
 export interface RecentOrder {
@@ -56,7 +57,8 @@ export async function getDashboard() {
             WHERE payment_status = 'paid' AND status <> 'cancelled') AS revenue,
          (SELECT COUNT(*) FROM products WHERE is_active)::int AS active_products,
          (SELECT COUNT(*) FROM product_variants
-            WHERE is_active AND stock_quantity <= $1)::int AS low_stock`,
+            WHERE is_active AND stock_quantity <= $1)::int AS low_stock,
+         (SELECT COUNT(*) FROM monitor_reports WHERE status IN ('open', 'in_review'))::int AS open_monitor_reports`,
       [LOW_STOCK_THRESHOLD]
     ),
     query<RecentOrder & { total_amount: string }>(
@@ -85,6 +87,7 @@ export async function getDashboard() {
     revenue: Number(s.revenue ?? 0),
     activeProducts: Number(s.active_products ?? 0),
     lowStock: Number(s.low_stock ?? 0),
+    openMonitorReports: Number(s.open_monitor_reports ?? 0),
   };
 
   return {
@@ -240,7 +243,7 @@ export interface AdminUserDetail {
   full_name: string;
   email: string;
   phone: string | null;
-  role: 'admin' | 'customer';
+  role: 'admin' | 'monitor' | 'customer';
   is_active: boolean;
 }
 
@@ -285,7 +288,7 @@ export interface AdminListUser {
   user_id: number;
   full_name: string;
   email: string;
-  role: 'admin' | 'customer';
+  role: 'admin' | 'monitor' | 'customer';
   is_active: boolean;
   created_at: string;
 }

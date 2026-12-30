@@ -3,14 +3,14 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { CheckboxField, Field, FormError, inputClass, primaryButtonClass, secondaryButtonClass } from './fields';
-import { sendJson } from './patch';
+import { CheckboxField, Field, FormError, inputClass, primaryButtonClass, secondaryButtonClass } from '@/components/admin/shared/fields';
+import { sendJson } from '@/components/admin/shared/patch';
 
 export interface UserFormValues {
   full_name: string;
   email: string;
   phone: string;
-  role: 'admin' | 'customer';
+  role: 'admin' | 'monitor' | 'customer';
   is_active: boolean;
   password: string;
 }
@@ -31,7 +31,7 @@ export default function UserForm({ mode, userId, isSelf = false, initial }: Prop
   const set = <K extends keyof UserFormValues>(key: K, value: UserFormValues[K]) =>
     setValues((v) => ({ ...v, [key]: value }));
 
-  async function onSubmit(e: React.FormEvent) {
+  async function onSubmit(e: React.SubmitEvent) {
     e.preventDefault();
     setError('');
     setSaving(true);
@@ -105,10 +105,11 @@ export default function UserForm({ mode, userId, isSelf = false, initial }: Prop
           id="user-role"
           value={values.role}
           disabled={isSelf}
-          onChange={(e) => set('role', e.target.value as 'admin' | 'customer')}
+          onChange={(e) => set('role', e.target.value as UserFormValues['role'])}
           className={inputClass}
         >
           <option value="customer">Customer</option>
+          <option value="monitor">Monitor</option>
           <option value="admin">Admin</option>
         </select>
       </Field>

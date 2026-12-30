@@ -1,7 +1,7 @@
 // app/admin/products/new/page.tsx
 import { Suspense } from 'react';
-import AdminLoading from '@/components/admin/AdminLoading';
-import ProductForm, { emptyProduct } from '@/components/admin/ProductForm';
+import AdminLoading from '@/components/admin/shared/AdminLoading';
+import ProductForm, { emptyProduct } from '@/components/admin/catalog/ProductForm';
 import { requireAdminPage } from '@/lib/admin-auth';
 import { listBrandOptions, listCategoryOptions } from '@/lib/admin-data';
 

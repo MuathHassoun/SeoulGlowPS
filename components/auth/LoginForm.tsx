@@ -18,7 +18,7 @@ export default function LoginForm() {
   const clearError = (key: keyof Errors) => () =>
     setErrors((prev) => (prev[key] ? { ...prev, [key]: undefined } : prev));
 
-  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+  function onSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     const { email, password } = readForm(e.currentTarget, ['email', 'password']);
 

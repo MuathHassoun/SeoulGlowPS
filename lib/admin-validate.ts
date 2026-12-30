@@ -17,6 +17,7 @@ export function optId(v: unknown): number | null | undefined {
 export function optUrl(v: unknown): string | null | undefined {
   const s = str(v);
   if (!s) return null;
+  if (/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(s)) return s.length <= 3_000_000 ? s : undefined;
   try {
     const u = new URL(s);
     return u.protocol === 'http:' || u.protocol === 'https:' ? s : undefined;

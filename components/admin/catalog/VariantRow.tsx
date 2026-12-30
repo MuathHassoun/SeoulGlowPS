@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { patchJson } from './patch';
+import { patchJson } from '@/components/admin/shared/patch';
 
 export interface VariantRowData {
   variant_id: number;

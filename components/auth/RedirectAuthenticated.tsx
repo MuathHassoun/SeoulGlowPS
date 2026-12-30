@@ -11,7 +11,9 @@ export default function RedirectAuthenticated() {
   const mounted = useSyncExternalStore(subscribeNever, () => true, () => false);
 
   useEffect(() => {
-    if (mounted && user) router.replace('/');
+    if (mounted && user) {
+      router.replace(user.role === 'admin' ? '/admin' : user.role === 'monitor' ? '/monitor' : '/');
+    }
   }, [mounted, user, router]);
 
   return null;

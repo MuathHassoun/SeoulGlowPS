@@ -57,9 +57,11 @@ export async function PATCH(request: Request, ctx: Ctx) {
     add('password_hash', await hashPassword(password));
   }
   if ('role' in body) {
-    if (body.role !== 'admin' && body.role !== 'customer') return fail('Invalid role', 400);
-    if (userId === admin.user_id && body.role === 'customer') {
-      return fail('You cannot demote or deactivate your own account', 400);
+    if (body.role !== 'admin' && body.role !== 'monitor' && body.role !== 'customer') {
+      return fail('Invalid role', 400);
+    }
+    if (userId === admin.user_id && body.role !== 'admin') {
+      return fail('You cannot change your own role', 400);
     }
     add('role', body.role);
   }

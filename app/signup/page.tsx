@@ -12,10 +12,11 @@ export default function SignupPage() {
     <>
       <RedirectAuthenticated />
       <AuthShell
-        title="Signup."
-        subtitle="Sign up and get exclusive offers from us"
+        eyebrow="A little glow goes a long way"
+        title="Create your account"
+        subtitle="Join SeoulGlow for a more personal way to discover your skincare favorites."
         illustration={<SignupIllustration />}
-        subtitleWidth="max-w-[270px]"
+        layout="signup"
       >
         <SignupForm />
       </AuthShell>

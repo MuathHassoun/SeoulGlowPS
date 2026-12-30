@@ -1,9 +1,9 @@
 // app/admin/users/[id]/page.tsx
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
-import AdminLoading from '@/components/admin/AdminLoading';
-import DeleteButton from '@/components/admin/DeleteButton';
-import UserForm from '@/components/admin/UserForm';
+import AdminLoading from '@/components/admin/shared/AdminLoading';
+import DeleteButton from '@/components/admin/shared/DeleteButton';
+import UserForm from '@/components/admin/users/UserForm';
 import { requireAdminPage } from '@/lib/admin-auth';
 import { getUserAdmin } from '@/lib/admin-data';
 

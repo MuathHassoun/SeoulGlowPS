@@ -87,12 +87,16 @@ export function NotificationsView() {
       method: 'PATCH',
       headers: JSON_HEADERS,
       body: JSON.stringify(target === 'all' ? { all: true } : { ids: target }),
-    }).catch(() => {});
+    })
+      .then(() => window.dispatchEvent(new Event('seoulglow:notifications-change')))
+      .catch(() => {});
   };
 
   const remove = (id: number) => {
     setItems((list) => list.filter((i) => i.notification_id !== id));
-    api(`/api/notifications?id=${id}`, { method: 'DELETE' }).catch(() => {});
+    api(`/api/notifications?id=${id}`, { method: 'DELETE' })
+      .then(() => window.dispatchEvent(new Event('seoulglow:notifications-change')))
+      .catch(() => {});
   };
 
   const open = (n: AppNotification) => {

@@ -1,6 +1,7 @@
 // app/page.tsx
 import { Suspense } from 'react';
 import Advertising from '@/components/product/Advertising';
+import HomeAdPlacements from '@/components/ads/HomeAdPlacements';
 import CategoryCarousel from '@/components/category/CategoryCarousel';
 import ProductCarousel from '@/components/product/ProductCarousel';
 import { getDiscountedProducts, getProducts, getTopRatedProducts } from '@/lib/products';
@@ -140,6 +141,9 @@ async function TopRatedProducts() {
 export default function Home() {
   return (
     <main className="flex flex-col pb-12">
+      <Suspense fallback={null}>
+        <HomeAdPlacements />
+      </Suspense>
       <Suspense fallback={<AdvertisingFallback />}>
         <HomeAdvertising />
       </Suspense>

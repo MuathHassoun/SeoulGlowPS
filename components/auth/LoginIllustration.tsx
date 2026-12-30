@@ -1,7 +1,7 @@
 // Original SeoulGlow illustration for the returning-customer experience.
 export default function LoginIllustration() {
   return (
-    <svg viewBox="0 0 640 560" className="h-auto w-full" role="img" aria-label="SeoulGlow skincare collection">
+    <svg viewBox="0 0 640 560" className="h-auto w-full scale-[1.1]" role="img" aria-label="SeoulGlow skincare collection">
       <defs>
         <linearGradient id="loginGlass" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="var(--surface)" />

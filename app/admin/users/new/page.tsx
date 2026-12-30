@@ -1,7 +1,7 @@
 // app/admin/users/new/page.tsx
 import { Suspense } from 'react';
-import AdminLoading from '@/components/admin/AdminLoading';
-import UserForm from '@/components/admin/UserForm';
+import AdminLoading from '@/components/admin/shared/AdminLoading';
+import UserForm from '@/components/admin/users/UserForm';
 import { requireAdminPage } from '@/lib/admin-auth';
 
 async function Content() {

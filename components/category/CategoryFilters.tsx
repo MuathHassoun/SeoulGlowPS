@@ -1,6 +1,6 @@
 // components/category/CategoryFilters.tsx
 'use client';
-import { useCallback, useMemo, useOptimistic, useRef, useTransition } from 'react';
+import { useCallback, useEffect, useMemo, useOptimistic, useRef, useState, useTransition } from 'react';
 import type { SyntheticEvent } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { SlidersHorizontal, X } from 'lucide-react';
@@ -29,6 +29,8 @@ interface PanelProps {
   brands: BrandFacet[];
   bounds: PriceBounds | null;
 }
+
+const defaultVisibleFilters = { availability: true, brands: true, price: true, sort: true };
 
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
@@ -118,6 +120,12 @@ function PriceInput({
 
 function FilterPanel({ brands, bounds, showTitle = true }: PanelProps & { showTitle?: boolean }) {
   const { filters, apply, pending } = useCatalogFilters();
+  const [visible, setVisible] = useState(defaultVisibleFilters);
+  useEffect(() => {
+    fetch('/api/platform-settings').then((response) => response.ok ? response.json() : null).then((settings) => {
+      if (settings?.filters) setVisible({ ...defaultVisibleFilters, ...settings.filters });
+    }).catch(() => {});
+  }, []);
   const active = activeFilterCount(filters);
 
   const toggleBrand = (id: number) =>
@@ -162,17 +170,13 @@ function FilterPanel({ brands, bounds, showTitle = true }: PanelProps & { showTi
         </div>
       )}
 
-      <fieldset className="py-4">
+      {visible.availability && <fieldset className="py-4">
         <legend className="mb-2 p-0 text-sm font-semibold">Availability</legend>
-        <CheckRow checked={filters.inStock} onChange={() => apply({ inStock: !filters.inStock })}>
-          In stock
-        </CheckRow>
-        <CheckRow checked={filters.onSale} onChange={() => apply({ onSale: !filters.onSale })}>
-          On sale
-        </CheckRow>
-      </fieldset>
+        <CheckRow checked={filters.inStock} onChange={() => apply({ inStock: !filters.inStock })}>In stock</CheckRow>
+        <CheckRow checked={filters.onSale} onChange={() => apply({ onSale: !filters.onSale })}>On sale</CheckRow>
+      </fieldset>}
 
-      {brands.length > 0 && (
+      {visible.brands && brands.length > 0 && (
         <fieldset className="py-4">
           <legend className="mb-2 p-0 text-sm font-semibold">Brand</legend>
           <div className="flex max-h-64 flex-col overflow-y-auto pr-1">
@@ -190,7 +194,7 @@ function FilterPanel({ brands, bounds, showTitle = true }: PanelProps & { showTi
         </fieldset>
       )}
 
-      <form
+      {visible.price && <form
         key={`${filters.minPrice ?? ''}-${filters.maxPrice ?? ''}`}
         onSubmit={onPrice}
         className="pt-4"
@@ -219,7 +223,7 @@ function FilterPanel({ brands, bounds, showTitle = true }: PanelProps & { showTi
         >
           Apply price
         </button>
-      </form>
+      </form>}
     </div>
   );
 }
@@ -296,6 +300,14 @@ export function MobileFilters({ resultCount, ...panel }: PanelProps & { resultCo
 
 export function SortSelect() {
   const { filters, apply, pending } = useCatalogFilters();
+  const [visible, setVisible] = useState(true);
+  useEffect(() => {
+    fetch('/api/platform-settings').then((response) => response.ok ? response.json() : null).then((settings) => {
+      if (settings?.filters) setVisible(settings.filters.sort !== false);
+    }).catch(() => {});
+  }, []);
+
+  if (!visible) return null;
 
   return (
     <label className="flex items-center gap-2 text-sm">

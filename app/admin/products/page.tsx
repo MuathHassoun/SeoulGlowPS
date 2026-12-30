@@ -2,10 +2,10 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { Plus } from 'lucide-react';
-import AdminPager from '@/components/admin/AdminPager';
-import VariantRow from '@/components/admin/VariantRow';
-import AdminLoading from '@/components/admin/AdminLoading';
-import { primaryButtonClass } from '@/components/admin/fields';
+import AdminPager from '@/components/admin/shared/AdminPager';
+import VariantRow from '@/components/admin/catalog/VariantRow';
+import AdminLoading from '@/components/admin/shared/AdminLoading';
+import { primaryButtonClass } from '@/components/admin/shared/fields';
 import { requireAdminPage } from '@/lib/admin-auth';
 import { ADMIN_PAGE_SIZE, listVariants, parseListParams } from '@/lib/admin-data';
 

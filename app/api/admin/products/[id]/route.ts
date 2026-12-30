@@ -31,7 +31,7 @@ export async function PATCH(request: Request, ctx: Ctx) {
   if (!slug || slug.length > 250 || !SLUG_RE.test(slug)) return fail('Slug may only contain lowercase letters, numbers and dashes', 400);
   if (!categoryId) return fail('Choose a category', 400);
   if (brandId === undefined) return fail('Invalid brand', 400);
-  if (imageUrl === undefined) return fail('Image URL must be a valid http(s) URL', 400);
+  if (imageUrl === undefined) return fail('Image must be an HTTPS URL, local path, or supported uploaded image', 400);
   if (typeof body.is_active !== 'boolean') return fail('Invalid status', 400);
 
   try {

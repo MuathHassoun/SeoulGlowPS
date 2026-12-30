@@ -48,9 +48,11 @@ The wishlist is stored in PostgreSQL and synchronized with the application state
 
 ## Administration
 
-The `/admin` area has a dashboard and sections for orders, products, categories, and users. Administrators can create and edit catalog records, update variants and stock, manage users, and change order status. The admin navigation is defined in `components/admin/AdminNav.tsx`; shared page authorization is handled by `lib/admin-auth.ts`.
+The `/admin` area has a dashboard and sections for orders, products, categories, monitor reports, and users. Administrators can create and edit catalog records, update variants and stock, manage users and roles, change order status, and review or resolve monitor reports.
 
-Access to admin pages requires a valid session for an active user whose database role is `admin`. The database schema and sample catalog seed do not create an admin account; administrator accounts must be provisioned separately.
+The `/monitor` workspace is read-only for products, categories, and orders. Monitors can submit issue reports with an optional product, category, or order reference and follow the admin's status and response. Monitors cannot edit catalog data or change order status. Staff page authorization is handled by `lib/admin-auth.ts`; admin API routes remain restricted to administrators.
+
+Access to admin pages requires an active `admin` account. Monitor pages require an active `monitor` account. Administrators can create monitor accounts from `/admin/users`; the schema and sample catalog seed do not create staff accounts.
 
 ## Technical design
 
@@ -98,7 +100,7 @@ Admin API handlers check for an administrator before performing management actio
 
 ## Database design
 
-The PostgreSQL schema is defined in `app/schema.sql`. Its tables are grouped around these parts of the store:
+The PostgreSQL schema is defined in `app/db/schema.sql`. Its tables are grouped around these parts of the store:
 
 | Area | Main tables | What they represent |
 | --- | --- | --- |
@@ -138,6 +140,8 @@ The route handlers are implemented under `app/api/`. Catalog pages mostly use se
 | `/api/admin/orders/[id]` | `PATCH` | Update an order. |
 | `/api/admin/users` | `POST` | Create a user. |
 | `/api/admin/users/[id]` | `PATCH`, `DELETE` | Update or delete a user. |
+| `/api/monitor/reports` | `POST` | Submit an issue report as a monitor. |
+| `/api/admin/reports/[id]` | `PATCH` | Update a report status and admin note. |
 | `/api/db-test` | `GET` | Check database connectivity. |
 
 Database queries use positional parameters through the shared `query` helper in `lib/db.ts`. Admin endpoints perform an administrator check before applying management changes.
@@ -148,7 +152,8 @@ Database queries use positional parameters through the shared `query` helper in 
 | --- | --- |
 | `app/` | Storefront and admin pages, shared layouts, global styles, and route handlers. |
 | `app/api/` | Authentication, orders, profile, settings, wishlist, notifications, and admin APIs. |
-| `app/schema.sql` | PostgreSQL tables, constraints, and indexes. |
+| `app/db/schema.sql` | PostgreSQL tables, constraints, and indexes. |
+| `app/db/migrations/` | Incremental PostgreSQL migrations for existing databases. |
 | `components/` | Reusable UI grouped by feature: admin, auth, cart, category, checkout, layout, notifications, product, profile, and settings. |
 | `lib/` | Database access, product/category queries, authentication, validation, pricing, and shared helpers. |
 | `store/` | Redux store, provider, typed hooks, synchronization, and state slices. |
@@ -174,6 +179,17 @@ Database queries use positional parameters through the shared `query` helper in 
 | `/notifications` | In-app notifications. |
 | `/settings` | Saved address, payment metadata, and preferences. |
 | `/admin` | Admin dashboard and management sections. |
+| `/admin/reports` | Review monitor reports. |
+| `/admin/settings` | Manage header navigation and branding, filters, and support routing. |
+| `/admin/about` | Manage the platform introduction and its content sections. |
+| `/admin/policies` | Manage platform policies as ordered content sections. |
+| `/admin/footer` | Manage footer branding, columns, links, and copyright. |
+| `/admin/ads` | Create, schedule, edit, pause, reorder, and delete image advertisement campaigns. |
+| `/admin/support` | Review and answer customer support requests. |
+| `/admin/platform-reviews` | Approve or hide platform ratings. |
+| `/monitor` | Monitor overview and workspace. |
+| `/support` | Contact support and follow requests. |
+| `/about`, `/policies`, `/rate-us` | Platform information, policies, and customer ratings. |
 
 ## Scope and known limitations
 
@@ -187,7 +203,7 @@ Database queries use positional parameters through the shared `query` helper in 
 
 ### Vercel deployment
 
-The application is deployed on Vercel. The deployment requires the server-side environment variables `DATABASE_URL` and `SESSION_SECRET`, configured in the Vercel project settings for the relevant environments. The PostgreSQL database must be reachable by the deployed application, and `app/schema.sql` must have been applied before the application uses it.
+The application is deployed on Vercel. The deployment requires the server-side environment variables `DATABASE_URL` and `SESSION_SECRET`, configured in the Vercel project settings for the relevant environments. The PostgreSQL database must be reachable by the deployed application, and `app/db/schema.sql` must have been applied before the application uses it.
 
 Keep production environment values private. Redeploy after changing environment variables so the deployment uses the updated configuration.
 
@@ -209,12 +225,22 @@ SESSION_SECRET=your_random_secret_at_least_32_characters_long
 Apply the schema to the configured database before starting the application:
 
 ```bash
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f app/schema.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f app/db/schema.sql
+```
+
+For a database that already has the current schema, apply the monitor role and reports migration:
+
+```bash
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f app/db/migrations/001_monitor_role_and_reports.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f app/db/migrations/002_platform_management.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f app/db/migrations/003_structured_content_and_ads.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f app/db/migrations/004_seed_platform_about_policies_footer.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f app/db/migrations/005_seed_brand_logo_setting.sql
 ```
 
 To add sample catalog data, inspect `seed.sql` first. It deletes existing cart items and products (and dependent product data) before inserting its sample catalog. Do not run it on a database with data you need to preserve.
 
-The schema and seed file do not create an administrator account. Provision an active account with the `admin` role through a controlled database operation if administrative access is required.
+The schema and seed file do not create staff accounts. Provision an active account with the `admin` role through a controlled database operation first; admins can then create monitor accounts from `/admin/users`.
 
 ### Install and run
 

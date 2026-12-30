@@ -3,20 +3,24 @@
 :root {
   color-scheme: light;
 
-  --primary: #8e4a58;
-  --primary-hover: #733a47;
-  --text: #593b43;
-  --muted: #7d646a;
-  --dusty-rose: #c58f98;
-  --rose-blush: #e8c7c8;
-  --beige: #ede1d7;
-  --background: #fff9f5;
+  --primary: #874654;
+  --primary-hover: #6f3744;
+  --text: #49343a;
+  --muted: #78666a;
+  --dusty-rose: #bd858f;
+  --rose-blush: #ead0d1;
+  --beige: #f0e5dd;
+  --background: #fcf8f5;
   --surface: #ffffff;
-  --divider: #e6d5d3;
-  --input-border: #9c8389;
+  --divider: #e7dcda;
+  --input-border: #b9a6a7;
   --success: #3f6b4f;
   --warning: #8a5a00;
   --error: #b3261e;
+  --page-width: 1500px;
+  --page-gutter: clamp(1rem, 4vw, 3rem);
+  --shadow-soft: 0 10px 30px rgb(73 52 58 / 6%);
+  --shadow-lift: 0 18px 42px rgb(73 52 58 / 10%);
 }
 
 @theme inline {
@@ -44,9 +48,15 @@
   }
 
   body {
-    background-color: var(--background);
+    background:
+      radial-gradient(ellipse at 50% -24rem, rgb(234 208 209 / 30%), transparent 46rem),
+      var(--background);
     color: var(--text);
     font-family: "DM Sans", "Avenir Next", Avenir, Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
 
   h1,
@@ -55,6 +65,53 @@
     color: var(--text);
     font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
     font-optical-sizing: auto;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  p {
+    text-wrap: pretty;
+  }
+
+  a {
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    accent-color: var(--primary);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+  }
+
+  :where(img, video) {
+    max-width: 100%;
+  }
+
+  :where(table) {
+    border-collapse: collapse;
   }
 
   ::selection {
@@ -66,21 +123,62 @@
 @layer components {
   .luxury-hero {
     background:
-      radial-gradient(ellipse at 78% 42%, color-mix(in srgb, var(--rose-blush) 72%, transparent), transparent 34%),
-      linear-gradient(118deg, var(--background) 0%, var(--beige) 100%);
+      radial-gradient(ellipse at 78% 42%, color-mix(in srgb, var(--rose-blush) 72%, transparent), transparent 36%),
+      linear-gradient(118deg, #fcf8f5 0%, #f1e6df 100%);
+  }
+
+  .luxury-page {
+    min-height: 60vh;
+    background: color-mix(in srgb, var(--background) 82%, white);
   }
 
   .luxury-card {
     border: 1px solid var(--divider);
     background: var(--surface);
-    box-shadow: 0 14px 38px color-mix(in srgb, var(--text) 8%, transparent);
+    box-shadow: var(--shadow-soft);
+    transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+  }
+
+  .luxury-card:hover {
+    border-color: color-mix(in srgb, var(--dusty-rose) 58%, var(--divider));
+    box-shadow: var(--shadow-lift);
   }
 
   .brand-header-shadow {
-    box-shadow: 0 4px 18px color-mix(in srgb, var(--text) 5%, transparent);
+    box-shadow: 0 6px 24px color-mix(in srgb, var(--text) 7%, transparent);
   }
 
   .brand-cta-shadow {
     box-shadow: 0 12px 28px color-mix(in srgb, var(--primary) 22%, transparent);
+  }
+
+  .brand-cta-shadow:hover {
+    box-shadow: 0 15px 32px color-mix(in srgb, var(--primary) 30%, transparent);
+  }
+
+  :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    border-color: var(--input-border);
+    border-radius: 0.75rem;
+    background-color: var(--surface);
+  }
+
+  :where(input, select, textarea):focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--rose-blush) 60%, transparent);
+  }
+
+  :where(button, a) {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
   }
 }

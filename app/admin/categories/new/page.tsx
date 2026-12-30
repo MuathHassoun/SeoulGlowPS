@@ -1,7 +1,7 @@
 // app/admin/categories/new/page.tsx
 import { Suspense } from 'react';
-import AdminLoading from '@/components/admin/AdminLoading';
-import CategoryForm from '@/components/admin/CategoryForm';
+import AdminLoading from '@/components/admin/shared/AdminLoading';
+import CategoryForm from '@/components/admin/catalog/CategoryForm';
 import { requireAdminPage } from '@/lib/admin-auth';
 import { listCategoryOptions } from '@/lib/admin-data';
 

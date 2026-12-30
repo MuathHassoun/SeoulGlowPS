@@ -12,10 +12,10 @@ export default function LoginPage() {
     <>
       <RedirectAuthenticated />
       <AuthShell
-        title="Login."
-        subtitle="Login with your data that you entered during registration"
+        eyebrow="SeoulGlow account"
+        title="Welcome back"
+        subtitle="Sign in to continue your skincare routine and see your saved favorites."
         illustration={<LoginIllustration />}
-        subtitleWidth="max-w-[310px]"
       >
         <LoginForm />
       </AuthShell>

@@ -7,6 +7,7 @@ import { Camera, LockKeyhole, UserRound, SquarePen, Check, X } from 'lucide-reac
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { updateUserProfile, logout } from '@/store/slices/userSlice';
 import ProfileSidebar from './ProfileSidebar';
+import AccountPageHeader from './AccountPageHeader';
 import Avatar from './Avatar';
 import Link from 'next/link';
 
@@ -238,21 +239,13 @@ export default function ProfileView() {
   }
 
   return (
-    <div className="min-h-[60vh] bg-[var(--background)]">
+    <div className="min-h-[60vh] bg-[var(--background)] pb-24 lg:pb-0">
       <div className="mx-auto max-w-[1200px] px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
-        <header className="mb-7">
-          <p className="text-sm font-medium text-[var(--muted)]">
-            Account / Profile
-          </p>
-
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-text sm:text-3xl">
-            My Profile
-          </h1>
-
-          <p className="mt-2 max-w-xl text-sm leading-6 text-[var(--muted)]">
-            View your personal information and manage your account settings.
-          </p>
-        </header>
+        <AccountPageHeader
+          title="My profile"
+          description="View your personal information and manage your account settings."
+          Icon={UserRound}
+        />
 
         <div className="grid items-start gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
           <ProfileSidebar
@@ -260,6 +253,7 @@ export default function ProfileView() {
             avatarSrc={avatar.src}
             onLogout={handleLogout}
             isAdmin={user.role === 'admin'}
+            isMonitor={user.role === 'monitor'}
           />
 
           <div className="min-w-0 space-y-6">

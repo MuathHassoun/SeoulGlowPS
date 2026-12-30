@@ -29,7 +29,7 @@ export async function PATCH(request: Request, ctx: Ctx) {
   if (!name || name.length > 100) return fail('Enter a name (max 100 characters)', 400);
   if (!slug || slug.length > 150 || !SLUG_RE.test(slug)) return fail('Slug may only contain lowercase letters, numbers and dashes', 400);
   if (parentId === undefined) return fail('Invalid parent category', 400);
-  if (imageUrl === undefined) return fail('Image URL must be a valid http(s) URL', 400);
+  if (imageUrl === undefined) return fail('Image must be an HTTPS URL, local path, or supported uploaded image', 400);
   if (typeof body.is_active !== 'boolean') return fail('Invalid status', 400);
 
   try {

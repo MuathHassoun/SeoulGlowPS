@@ -1,9 +1,9 @@
 // app/admin/products/[id]/page.tsx
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
-import AdminLoading from '@/components/admin/AdminLoading';
-import DeleteButton from '@/components/admin/DeleteButton';
-import ProductForm, { emptyProduct } from '@/components/admin/ProductForm';
+import AdminLoading from '@/components/admin/shared/AdminLoading';
+import DeleteButton from '@/components/admin/shared/DeleteButton';
+import ProductForm, { emptyProduct } from '@/components/admin/catalog/ProductForm';
 import { requireAdminPage } from '@/lib/admin-auth';
 import { getProductAdmin, listBrandOptions, listCategoryOptions } from '@/lib/admin-data';
 

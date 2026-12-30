@@ -2,7 +2,7 @@
 'use client';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { patchJson } from './patch';
+import { patchJson } from '@/components/admin/shared/patch';
 
 export default function UserControls({
   userId,
@@ -11,7 +11,7 @@ export default function UserControls({
   isSelf,
 }: {
   userId: number;
-  role: 'admin' | 'customer';
+  role: 'admin' | 'monitor' | 'customer';
   isActive: boolean;
   isSelf: boolean;
 }) {
@@ -44,6 +44,7 @@ export default function UserControls({
         className="rounded-lg border border-[var(--divider)] bg-surface px-2 py-1.5 text-sm capitalize text-text focus:border-primary focus:outline-none disabled:opacity-60"
       >
         <option value="customer">customer</option>
+        <option value="monitor">monitor</option>
         <option value="admin">admin</option>
       </select>
       <button

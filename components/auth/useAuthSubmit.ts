@@ -27,7 +27,7 @@ export function useAuthSubmit(endpoint: string, fallbackError: string) {
           return;
         }
         dispatch(setCredentials(json.user));
-        router.push('/profile');
+        router.push(json.user.role === 'admin' ? '/admin' : json.user.role === 'monitor' ? '/monitor' : '/profile');
       } catch {
         setFormError('Network error. Please try again.');
       } finally {

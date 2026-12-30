@@ -3,8 +3,9 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { CheckboxField, Field, FormError, inputClass, primaryButtonClass, secondaryButtonClass, slugify } from './fields';
-import { sendJson } from './patch';
+import { CheckboxField, Field, FormError, inputClass, primaryButtonClass, secondaryButtonClass, slugify } from '@/components/admin/shared/fields';
+import ImageUrlField from '@/components/admin/shared/ImageUrlField';
+import { sendJson } from '@/components/admin/shared/patch';
 
 export interface ProductFormValues {
   name: string;
@@ -60,7 +61,7 @@ export default function ProductForm({ mode, productId, initial, categories, bran
   const set = <K extends keyof ProductFormValues>(key: K, value: ProductFormValues[K]) =>
     setValues((v) => ({ ...v, [key]: value }));
 
-  async function onSubmit(e: React.FormEvent) {
+  async function onSubmit(e: React.SubmitEvent) {
     e.preventDefault();
     setError('');
     setSaving(true);
@@ -158,16 +159,7 @@ export default function ProductForm({ mode, productId, initial, categories, bran
         />
       </Field>
 
-      <Field label="Main image URL" htmlFor="prod-image">
-        <input
-          id="prod-image"
-          type="url"
-          placeholder="https://..."
-          value={values.image_url}
-          onChange={(e) => set('image_url', e.target.value)}
-          className={inputClass}
-        />
-      </Field>
+      <ImageUrlField id="prod-image" label="Main product image" value={values.image_url} onChange={(value) => set('image_url', value)} />
 
       {mode === 'create' && (
         <fieldset className="space-y-4 rounded-xl border border-[var(--divider)] p-4">

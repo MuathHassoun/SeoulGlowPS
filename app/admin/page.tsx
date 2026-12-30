@@ -1,9 +1,9 @@
 // app/admin/page.tsx
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { AlertTriangle, Clock, Package, ShoppingBag, Users, Wallet } from 'lucide-react';
-import StatusBadge from '@/components/admin/StatusBadge';
-import AdminLoading from '@/components/admin/AdminLoading';
+import { AlertTriangle, ClipboardList, Clock, Package, ShoppingBag, Users, Wallet } from 'lucide-react';
+import StatusBadge from '@/components/admin/shared/StatusBadge';
+import AdminLoading from '@/components/admin/shared/AdminLoading';
 import { requireAdminPage } from '@/lib/admin-auth';
 import { LOW_STOCK_THRESHOLD, getDashboard } from '@/lib/admin-data';
 import { formatDate, formatPrice } from '@/lib/format';
@@ -11,7 +11,7 @@ import { formatDate, formatPrice } from '@/lib/format';
 const panelClass = 'rounded-2xl border border-[var(--divider)] bg-surface p-5 shadow-sm';
 
 async function DashboardContent() {
-  await requireAdminPage();
+  const admin = await requireAdminPage();
   const { stats, recentOrders, lowStock } = await getDashboard();
 
   const cards = [
@@ -21,11 +21,23 @@ async function DashboardContent() {
     { label: 'Active products', value: String(stats.activeProducts), Icon: Package, href: '/admin/products' },
     { label: 'Users', value: String(stats.users), Icon: Users, href: '/admin/users' },
     { label: `Low stock (≤ ${LOW_STOCK_THRESHOLD})`, value: String(stats.lowStock), Icon: AlertTriangle, href: '/admin/products' },
+    { label: 'Open monitor reports', value: String(stats.openMonitorReports), Icon: ClipboardList, href: '/admin/reports' },
   ];
 
   return (
     <div className="space-y-6">
-      <ul className="grid grid-cols-2 gap-4 xl:grid-cols-3">
+      <section className={`${panelClass} flex flex-wrap items-center justify-between gap-4 bg-gradient-to-br from-surface via-surface to-rose-blush/25`}>
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">Store at a glance</p>
+          <h2 className="mt-1 font-display text-2xl font-bold tracking-tight">Welcome back, {admin.full_name.split(/\s+/)[0]}</h2>
+          <p className="mt-1 text-sm text-muted">Your key store signals and tasks are gathered here.</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/admin/products/new" className="inline-flex min-h-10 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-white transition hover:bg-primary-hover">Add a product</Link>
+          <Link href="/admin/settings" className="inline-flex min-h-10 items-center rounded-xl border border-divider bg-surface px-4 text-sm font-semibold text-text transition hover:bg-background">Platform settings</Link>
+        </div>
+      </section>
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-4">
         {cards.map(({ label, value, Icon, href }) => (
           <li key={label}>
             <Link href={href} className={`${panelClass} flex items-center gap-4 transition-colors hover:bg-[var(--background)]`}>
@@ -33,7 +45,7 @@ async function DashboardContent() {
                 <Icon size={20} aria-hidden="true" />
               </span>
               <span className="min-w-0">
-                <span className="block truncate text-xl font-bold text-text">{value}</span>
+                <span className="block truncate text-xl font-bold tabular-nums text-text">{value}</span>
                 <span className="block text-xs font-medium text-[var(--muted)]">{label}</span>
               </span>
             </Link>

@@ -159,7 +159,7 @@ export function ShippingPaymentStep() {
     setErrors((prev) => ({ ...prev, [name]: undefined, ...(name.startsWith('exp_') ? { expiry: undefined } : {}) }));
   }
 
-  async function onSubmit(event: React.FormEvent) {
+  async function onSubmit(event: React.SubmitEvent) {
     event.preventDefault();
     if (submitting || !userId) return;
 

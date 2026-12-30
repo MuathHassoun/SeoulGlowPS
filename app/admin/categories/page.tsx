@@ -2,9 +2,9 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { Plus } from 'lucide-react';
-import AdminLoading from '@/components/admin/AdminLoading';
-import AdminPager from '@/components/admin/AdminPager';
-import { primaryButtonClass } from '@/components/admin/fields';
+import AdminLoading from '@/components/admin/shared/AdminLoading';
+import AdminPager from '@/components/admin/shared/AdminPager';
+import { primaryButtonClass } from '@/components/admin/shared/fields';
 import { requireAdminPage } from '@/lib/admin-auth';
 import { ADMIN_PAGE_SIZE, listCategoriesAdmin, parseListParams } from '@/lib/admin-data';
 

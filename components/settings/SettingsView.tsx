@@ -1,6 +1,5 @@
 // components/settings/SettingsView.tsx
 'use client';
-import Link from 'next/link';
 import { useEffect, useId, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -11,12 +10,14 @@ import {
   Home,
   MapPin,
   Phone,
+  Settings2,
   Trash2,
   UserRound,
   type LucideIcon,
 } from 'lucide-react';
 import AuthField from '@/components/auth/AuthField';
 import ProfileSidebar from '@/components/profile/ProfileSidebar';
+import AccountPageHeader from '@/components/profile/AccountPageHeader';
 import { useAvatar } from '@/components/profile/useAvatar';
 import { fetchSavedSettings } from '@/lib/settings-client';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
@@ -184,7 +185,7 @@ function FormFooter({
 function SettingsSkeleton() {
   return (
     <div
-      className="mx-auto grid min-h-[420px] max-w-[1200px] gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:px-8"
+      className="mx-auto grid min-h-[420px] max-w-[1200px] gap-6 px-4 py-8 pb-28 sm:px-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:px-8 lg:pb-8"
       aria-label="Loading your settings"
       aria-busy="true"
       role="status"
@@ -326,7 +327,7 @@ export default function SettingsView() {
     }
   }
 
-  function handleAddressSubmit(e: React.FormEvent<HTMLFormElement>) {
+  function handleAddressSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     const missing = (
       [
@@ -348,7 +349,7 @@ export default function SettingsView() {
     void save('address', address);
   }
 
-  function handlePaymentSubmit(e: React.FormEvent<HTMLFormElement>) {
+  function handlePaymentSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     const expired =
       Number(payment.exp_year) === currentYear &&
@@ -370,22 +371,11 @@ export default function SettingsView() {
   return (
     <div className="min-h-[60vh] bg-[var(--background)]">
       <div className="mx-auto max-w-[1200px] px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
-        <header className="mb-7">
-          <p className="text-sm font-medium text-[var(--muted)]">
-            <Link href="/profile" className="transition-colors hover:text-text">
-              Account
-            </Link>
-            {' / '}
-            <span aria-current="page">Settings</span>
-          </p>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-text sm:text-3xl">
-            Settings
-          </h1>
-          <p className="mt-2 max-w-xl text-sm leading-6 text-[var(--muted)]">
-            Save your shipping address and payment details once. We&apos;ll fill them in for you at
-            checkout.
-          </p>
-        </header>
+        <AccountPageHeader
+          title="Account settings"
+          description="Save your shipping address and payment details once. We’ll fill them in for you at checkout."
+          Icon={Settings2}
+        />
 
         <div className="grid items-start gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
           <ProfileSidebar
@@ -394,6 +384,7 @@ export default function SettingsView() {
             onLogout={handleLogout}
             active="settings"
             isAdmin={user.role === 'admin'}
+            isMonitor={user.role === 'monitor'}
           />
 
           <div className="min-w-0 space-y-6">
