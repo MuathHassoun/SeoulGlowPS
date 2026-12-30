@@ -1,10 +1,10 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
     ClipboardList, FolderTree, Info, LayoutDashboard, Megaphone, MessageCircle, Package,
-    PanelBottom, ScrollText, Settings, ShoppingBag, Star, Users, type LucideIcon,
+    PanelBottom, ScrollText, Settings, ShoppingBag, Star, Users, ShieldCheck, Ellipsis, type LucideIcon,
 } from 'lucide-react';
 
 /* ───────── Data ───────── */
@@ -49,15 +49,26 @@ const groups: { label: string; links: NavLink[] }[] = [
     },
     {
         label: 'Configuration',
-        links: [{ href: '/admin/settings', label: 'Platform settings', mobileLabel: 'Settings', Icon: Settings }],
+        links: [
+            { href: '/admin/settings', label: 'Platform settings', mobileLabel: 'Settings', Icon: Settings },
+            { href: '/admin/monitor-permissions', label: 'Monitor permissions', mobileLabel: 'Access', Icon: ShieldCheck },
+        ],
     },
 ];
+
+const mobilePrimary: NavLink[] = [
+    groups[0].links[0],
+    groups[1].links[0],
+    groups[1].links[2],
+    groups[3].links[0],
+];
+const mobileMore = groups.flatMap((group) => group.links).filter((link) => !mobilePrimary.some((primary) => primary.href === link.href));
 
 /* ───────── Styles ───────── */
 
 const navClass = [
     // Mobile: floating bottom bar
-    'fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex gap-2 overflow-x-auto overflow-y-hidden rounded-2xl border border-white/60 bg-surface/85 p-2 shadow-[0_12px_40px_rgba(55,35,40,0.2)] backdrop-blur-2xl',
+    'hidden',
     // Desktop: sidebar
     'lg:sticky lg:inset-auto lg:top-28 lg:max-h-[calc(100svh-7rem)] lg:flex-col lg:gap-0 lg:self-start lg:overflow-x-hidden lg:overflow-y-auto lg:overscroll-contain lg:border-divider lg:bg-surface lg:p-3 lg:shadow-sm lg:backdrop-blur-none',
 ].join(' ');
@@ -73,10 +84,12 @@ const linkClass =
 export default function AdminNav() {
     const pathname = usePathname();
     const navRef = useRef<HTMLElement>(null);
+    const [moreOpen, setMoreOpen] = useState(false);
 
     // Keep the current page's link in view, without scrolling the page itself
     useEffect(() => {
         const nav = navRef.current;
+        if (window.matchMedia('(max-width: 1023px)').matches) return;
         const current = nav?.querySelector('[aria-current="page"]');
         if (!nav || !current) return;
 
@@ -89,7 +102,22 @@ export default function AdminNav() {
     }, [pathname]);
 
     return (
-        <nav ref={navRef} aria-label="Admin" className={navClass}>
+        <>
+        <nav aria-label="Admin mobile" className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 grid grid-cols-5 gap-1 overflow-hidden rounded-2xl border border-white/70 bg-surface/90 p-2 shadow-[0_12px_40px_rgba(55,35,40,0.2)] backdrop-blur-2xl lg:hidden">
+            {mobilePrimary.map(({ href, mobileLabel, Icon, exact }) => {
+                const active = pathname === href || (!exact && pathname.startsWith(`${href}/`));
+                return <Link key={href} href={href} aria-current={active ? 'page' : undefined} onClick={() => setMoreOpen(false)} className={`flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10px] font-semibold leading-tight ${active ? 'bg-primary text-white shadow-sm' : 'text-muted hover:bg-beige hover:text-text'}`}><Icon size={18} aria-hidden="true" /><span className="truncate">{mobileLabel}</span></Link>;
+            })}
+            <button type="button" aria-expanded={moreOpen} aria-haspopup="menu" onClick={() => setMoreOpen((open) => !open)} className={`flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10px] font-semibold leading-tight ${mobileMore.some((link) => pathname === link.href || pathname.startsWith(`${link.href}/`)) ? 'bg-primary text-white shadow-sm' : 'text-muted hover:bg-beige hover:text-text'}`}><Ellipsis size={18} aria-hidden="true" /><span>More</span></button>
+            {moreOpen && <div role="menu" aria-label="More admin pages" className="absolute inset-x-2 bottom-full mb-2 grid max-h-[min(60vh,26rem)] grid-cols-2 gap-1 overflow-y-auto rounded-2xl border border-divider bg-surface p-2 shadow-xl">
+                {mobileMore.map(({ href, mobileLabel, Icon, exact }) => {
+                    const active = pathname === href || (!exact && pathname.startsWith(`${href}/`));
+                    return <Link key={href} role="menuitem" href={href} onClick={() => setMoreOpen(false)} aria-current={active ? 'page' : undefined} className={`flex min-h-11 items-center gap-2 rounded-xl px-3 text-xs font-semibold ${active ? 'bg-rose-blush text-primary' : 'text-muted hover:bg-beige hover:text-text'}`}><Icon size={17} aria-hidden="true" />{mobileLabel}</Link>;
+                })}
+            </div>}
+        </nav>
+
+        <nav ref={navRef} aria-label="Admin" className={`${navClass} lg:flex`}>
             {groups.map((group) => (
                 <div key={group.label} className={groupClass}>
                     <h2 className="sr-only lg:not-sr-only lg:px-3 lg:pb-1 lg:pt-3 lg:text-[11px] lg:font-semibold lg:text-muted">
@@ -113,5 +141,6 @@ export default function AdminNav() {
                 </div>
             ))}
         </nav>
+        </>
     );
 }

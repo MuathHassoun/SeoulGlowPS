@@ -46,7 +46,30 @@ async function UsersContent({ searchParams }: PageProps) {
         </div>
       </div>
 
-      <div className="mt-4 overflow-x-auto">
+      <div className="mt-4 space-y-3 md:hidden">
+        {rows.length === 0 ? (
+          <p className="rounded-xl border border-dashed border-divider px-3 py-8 text-center text-sm text-muted">No users found.</p>
+        ) : rows.map((u) => (
+          <article key={u.user_id} className="min-w-0 rounded-xl border border-divider bg-background/60 p-3">
+            <div className="flex min-w-0 items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="truncate font-semibold">{u.full_name}</p>
+                <p className="break-all text-xs text-muted">{u.email}</p>
+              </div>
+              <Link href={`/admin/users/${u.user_id}`} className="shrink-0 rounded-lg border border-divider px-3 py-1.5 text-sm font-semibold hover:bg-beige">Edit</Link>
+            </div>
+            <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-divider pt-3 text-xs">
+              <div><dt className="text-muted">Joined</dt><dd className="mt-1 font-medium">{formatDate(u.created_at)}</dd></div>
+              <div><dt className="text-muted">Status</dt><dd className="mt-1"><span className={`inline-block rounded-full px-2 py-0.5 font-semibold ${u.is_active ? 'bg-success/10 text-success' : 'bg-error/10 text-error'}`}>{u.is_active ? 'Active' : 'Deactivated'}</span></dd></div>
+            </dl>
+            <div className="mt-3 border-t border-divider pt-3">
+              <UserControls userId={u.user_id} role={u.role} isActive={u.is_active} isSelf={u.user_id === admin.user_id} />
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div className="mt-4 hidden overflow-x-auto md:block">
         <table className="w-full text-left text-sm">
           <thead className="text-xs uppercase tracking-wider text-[var(--muted)]">
             <tr>

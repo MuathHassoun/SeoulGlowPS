@@ -21,9 +21,10 @@ interface Props {
   categoryId?: number;
   parents: { category_id: number; name: string }[];
   initial: CategoryFormValues;
+  returnTo?: '/admin' | '/monitor';
 }
 
-export default function CategoryForm({ mode, categoryId, parents, initial }: Props) {
+export default function CategoryForm({ mode, categoryId, parents, initial, returnTo = '/admin' }: Props) {
   const router = useRouter();
   const [values, setValues] = useState(initial);
   const [slugTouched, setSlugTouched] = useState(mode === 'edit');
@@ -41,7 +42,7 @@ export default function CategoryForm({ mode, categoryId, parents, initial }: Pro
     const { error: message } = await sendJson(mode === 'create' ? 'POST' : 'PATCH', url, { ...values });
     setSaving(false);
     if (message) return setError(message);
-    router.push('/admin/categories');
+    router.push(`${returnTo}/categories`);
     router.refresh();
   }
 
@@ -111,7 +112,7 @@ export default function CategoryForm({ mode, categoryId, parents, initial }: Pro
         <button type="submit" disabled={saving} className={primaryButtonClass}>
           {saving ? 'Saving...' : mode === 'create' ? 'Create category' : 'Save changes'}
         </button>
-        <Link href="/admin/categories" className={secondaryButtonClass}>
+        <Link href={`${returnTo}/categories`} className={secondaryButtonClass}>
           Cancel
         </Link>
       </div>

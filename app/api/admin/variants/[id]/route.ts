@@ -1,7 +1,8 @@
 // app/api/admin/variants/[id]/route.ts
 import { NextResponse } from 'next/server';
 import { query, sql } from '@/lib/db';
-import { getAdmin } from '@/lib/admin-auth';
+import { getStaff } from '@/lib/admin-auth';
+import { canMonitorCatalog } from '@/lib/monitor-permissions';
 import { notify } from '@/lib/notifications';
 import { formatPrice } from '@/lib/format';
 
@@ -18,7 +19,8 @@ interface VariantRow {
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   if (!sql) return fail('Database is not configured', 500);
-  if (!(await getAdmin())) return fail('Forbidden', 403);
+  const staff = await getStaff();
+  if (!staff || (staff.role === 'monitor' && !(await canMonitorCatalog(staff.user_id, 'products', 'edit')))) return fail('Forbidden', 403);
 
   const variantId = Number((await params).id);
   if (!Number.isInteger(variantId) || variantId <= 0) return fail('Invalid variant ID', 400);

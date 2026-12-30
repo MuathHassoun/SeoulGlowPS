@@ -46,9 +46,10 @@ interface Props {
   initial: ProductFormValues;
   categories: { category_id: number; name: string }[];
   brands: { brand_id: number; name: string }[];
+  returnTo?: '/admin' | '/monitor';
 }
 
-export default function ProductForm({ mode, productId, initial, categories, brands }: Props) {
+export default function ProductForm({ mode, productId, initial, categories, brands, returnTo = '/admin' }: Props) {
   const router = useRouter();
   const [values, setValues] = useState<ProductFormValues>({
     ...initial,
@@ -69,7 +70,7 @@ export default function ProductForm({ mode, productId, initial, categories, bran
     const { error: message } = await sendJson(mode === 'create' ? 'POST' : 'PATCH', url, { ...values });
     setSaving(false);
     if (message) return setError(message);
-    router.push('/admin/products');
+    router.push(`${returnTo}/products`);
     router.refresh();
   }
 
@@ -190,7 +191,7 @@ export default function ProductForm({ mode, productId, initial, categories, bran
         <button type="submit" disabled={saving} className={primaryButtonClass}>
           {saving ? 'Saving...' : mode === 'create' ? 'Create product' : 'Save changes'}
         </button>
-        <Link href="/admin/products" className={secondaryButtonClass}>
+        <Link href={`${returnTo}/products`} className={secondaryButtonClass}>
           Cancel
         </Link>
       </div>

@@ -1,12 +1,14 @@
 // app/api/admin/products/route.ts
 import { NextResponse } from 'next/server';
 import { query, sql } from '@/lib/db';
-import { getAdmin } from '@/lib/admin-auth';
+import { getStaff } from '@/lib/admin-auth';
+import { canMonitorCatalog } from '@/lib/monitor-permissions';
 import { SLUG_RE, fail, money, optId, optStr, optUrl, pgCode, str } from '@/lib/admin-validate';
 
 export async function POST(request: Request) {
   if (!sql) return fail('Database is not configured', 500);
-  if (!(await getAdmin())) return fail('Forbidden', 403);
+  const staff = await getStaff();
+  if (!staff || (staff.role === 'monitor' && !(await canMonitorCatalog(staff.user_id, 'products', 'create')))) return fail('Forbidden', 403);
 
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== 'object') return fail('Invalid request body', 400);

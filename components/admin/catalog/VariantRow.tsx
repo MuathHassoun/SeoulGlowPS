@@ -54,7 +54,7 @@ function Toggle({
   );
 }
 
-export default function VariantRow({ item }: { item: VariantRowData }) {
+export default function VariantRow({ item, editable = true, canOpen = editable, workspacePath = '/admin' }: { item: VariantRowData; editable?: boolean; canOpen?: boolean; workspacePath?: '/admin' | '/monitor' }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [saving, setSaving] = useState(false);
@@ -87,12 +87,7 @@ export default function VariantRow({ item }: { item: VariantRowData }) {
   return (
     <tr className="border-b border-[var(--divider)] align-top last:border-b-0">
       <td className="min-w-[220px] px-3 py-3">
-        <Link
-          href={`/admin/products/${item.product_id}`}
-          className="font-semibold text-text underline-offset-2 hover:underline"
-        >
-          {item.product_name}
-        </Link>
+        {canOpen ? <Link href={`${workspacePath}/products/${item.product_id}`} className="font-semibold text-text underline-offset-2 hover:underline">{item.product_name}</Link> : <span className="font-semibold">{item.product_name}</span>}
         <p className="text-xs text-[var(--muted)]">
           {[item.variant_name, item.sku, item.category_name].filter(Boolean).join(' · ')}
         </p>
@@ -104,6 +99,7 @@ export default function VariantRow({ item }: { item: VariantRowData }) {
           step="0.01"
           aria-label={`Price of ${name}`}
           value={price}
+          disabled={!editable || busy}
           onChange={(e) => setPrice(e.target.value)}
           className={inputClass}
         />
@@ -116,6 +112,7 @@ export default function VariantRow({ item }: { item: VariantRowData }) {
           placeholder="None"
           aria-label={`Discount price of ${name}`}
           value={discount}
+          disabled={!editable || busy}
           onChange={(e) => setDiscount(e.target.value)}
           className={inputClass}
         />
@@ -127,6 +124,7 @@ export default function VariantRow({ item }: { item: VariantRowData }) {
           step="1"
           aria-label={`Stock of ${name}`}
           value={stock}
+          disabled={!editable || busy}
           onChange={(e) => setStock(e.target.value)}
           className={`${inputClass} w-20`}
         />
@@ -135,7 +133,7 @@ export default function VariantRow({ item }: { item: VariantRowData }) {
         <Toggle
           on={item.variant_active}
           label={`Variant active: ${name}`}
-          disabled={busy}
+          disabled={!editable || busy}
           onClick={() => send({ is_active: !item.variant_active })}
         />
       </td>
@@ -143,14 +141,14 @@ export default function VariantRow({ item }: { item: VariantRowData }) {
         <Toggle
           on={item.product_active}
           label={`Product visible in store: ${item.product_name}`}
-          disabled={busy}
+          disabled={!editable || busy}
           onClick={() => send({ product_active: !item.product_active })}
         />
       </td>
       <td className="px-3 py-3">
         <button
           type="button"
-          disabled={!dirty || busy}
+          disabled={!editable || !dirty || busy}
           onClick={() =>
             send({
               price: Number(price),

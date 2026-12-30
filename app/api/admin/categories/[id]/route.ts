@@ -1,7 +1,8 @@
 // app/api/admin/categories/[id]/route.ts
 import { NextResponse } from 'next/server';
 import { query, sql } from '@/lib/db';
-import { getAdmin } from '@/lib/admin-auth';
+import { getStaff } from '@/lib/admin-auth';
+import { canMonitorCatalog } from '@/lib/monitor-permissions';
 import { SLUG_RE, fail, optId, optStr, optUrl, pgCode, str } from '@/lib/admin-validate';
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -13,7 +14,8 @@ async function parseId(ctx: Ctx) {
 
 export async function PATCH(request: Request, ctx: Ctx) {
   if (!sql) return fail('Database is not configured', 500);
-  if (!(await getAdmin())) return fail('Forbidden', 403);
+  const staff = await getStaff();
+  if (!staff || (staff.role === 'monitor' && !(await canMonitorCatalog(staff.user_id, 'categories', 'edit')))) return fail('Forbidden', 403);
 
   const id = await parseId(ctx);
   if (!id) return fail('Invalid category ID', 400);
@@ -67,7 +69,8 @@ export async function PATCH(request: Request, ctx: Ctx) {
 
 export async function DELETE(_request: Request, ctx: Ctx) {
   if (!sql) return fail('Database is not configured', 500);
-  if (!(await getAdmin())) return fail('Forbidden', 403);
+  const staff = await getStaff();
+  if (!staff || (staff.role === 'monitor' && !(await canMonitorCatalog(staff.user_id, 'categories', 'delete')))) return fail('Forbidden', 403);
 
   const id = await parseId(ctx);
   if (!id) return fail('Invalid category ID', 400);
