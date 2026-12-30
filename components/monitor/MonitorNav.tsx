@@ -18,6 +18,11 @@ const links: NavLink[] = [
     { href: '/monitor/reports', label: 'My reports', mobileLabel: 'Reports', Icon: ClipboardList },
     { href: '/monitor/support', label: 'Support inbox', mobileLabel: 'Support', Icon: MessageCircle },
 ];
+const groups: { label: string; links: NavLink[] }[] = [
+    { label: 'Overview', links: [links[0]] },
+    { label: 'Store management', links: [links[1], links[2], links[3]] },
+    { label: 'Operations', links: [links[4], links[5]] },
+];
 const mobilePrimary = [links[0], links[1], links[2], links[4]];
 const mobileMore = links.filter((link) => !mobilePrimary.some((primary) => primary.href === link.href));
 
@@ -27,11 +32,11 @@ const navClass = [
     // Mobile nav is rendered separately with a fixed-width menu.
     'hidden',
     // Desktop: sidebar
-    'lg:sticky lg:inset-auto lg:top-28 lg:max-h-[calc(100svh-7rem)] lg:flex-col lg:self-start lg:overflow-x-hidden lg:overflow-y-auto lg:overscroll-contain lg:border-divider lg:bg-surface lg:p-3 lg:shadow-sm lg:backdrop-blur-none',
+    'lg:sticky lg:inset-auto lg:top-6 lg:max-h-[calc(100svh-3rem)] lg:flex-col lg:self-start lg:overflow-x-hidden lg:overflow-y-auto lg:overscroll-contain lg:rounded-2xl lg:border lg:border-divider lg:bg-surface lg:p-3 lg:shadow-[0_8px_24px_rgba(73,52,58,0.08)] lg:backdrop-blur-none',
 ].join(' ');
 
 const linkClass =
-    'flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary sm:text-sm lg:w-full lg:gap-3';
+    'flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3 text-xs font-semibold tracking-[-0.01em] transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary sm:text-sm lg:w-full lg:gap-3';
 
 /* ───────── Component ───────── */
 
@@ -72,21 +77,28 @@ export default function MonitorNav() {
             </div>}
         </nav>
         <nav ref={navRef} aria-label="Monitor" className={`${navClass} lg:flex`}>
-            {links.map(({ href, label, mobileLabel, Icon, exact }) => {
-                const active = pathname === href || (!exact && pathname.startsWith(`${href}/`));
-                return (
-                    <Link
-                        key={href}
-                        href={href}
-                        aria-current={active ? 'page' : undefined}
-                        className={`${linkClass} ${active ? 'bg-primary text-white shadow-sm' : 'text-muted hover:bg-beige hover:text-text'}`}
-                    >
-                        <Icon size={18} aria-hidden="true" className="shrink-0" />
-                        <span className="lg:hidden">{mobileLabel}</span>
-                        <span className="hidden lg:inline">{label}</span>
-                    </Link>
-                );
-            })}
+            {groups.map((group) => (
+                <div key={group.label} className="flex shrink-0 flex-col items-stretch gap-1 border-divider lg:mb-1 lg:w-full lg:not-last:border-b lg:not-last:pb-2">
+                    <h2 className="sr-only lg:not-sr-only lg:px-3 lg:pb-1 lg:pt-3 lg:font-display lg:text-[12px] lg:font-bold lg:text-text">
+                        {group.label}
+                    </h2>
+                    {group.links.map(({ href, label, mobileLabel, Icon, exact }) => {
+                        const active = pathname === href || (!exact && pathname.startsWith(`${href}/`));
+                        return (
+                            <Link
+                                key={href}
+                                href={href}
+                                aria-current={active ? 'page' : undefined}
+                                className={`${linkClass} ${active ? 'bg-primary text-white shadow-sm' : 'text-muted hover:bg-beige hover:text-text'}`}
+                            >
+                                <Icon size={18} aria-hidden="true" className="shrink-0" />
+                                <span className="lg:hidden">{mobileLabel}</span>
+                                <span className="hidden lg:inline">{label}</span>
+                            </Link>
+                        );
+                    })}
+                </div>
+            ))}
 
             {/* Main action, set apart from the page links */}
             <div className="shrink-0 border-l border-divider pl-2 lg:mt-2 lg:border-l-0 lg:border-t lg:pl-0 lg:pt-3">

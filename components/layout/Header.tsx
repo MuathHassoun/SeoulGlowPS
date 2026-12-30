@@ -276,7 +276,7 @@ export default function Header() {
 
                     {/* Desktop navigation */}
                     <nav aria-label="Main" className="hidden shrink-0 border-l border-divider pl-5 xl:block">
-                        <ul className="flex items-center gap-1 text-sm font-medium 2xl:gap-2">
+                        <ul className="flex items-center gap-1 text-[15px] font-semibold tracking-[-0.01em] 2xl:gap-2">
                             {headerLinks.map(({ href, label }) => (
                                 <li key={href}>
                                     <Link

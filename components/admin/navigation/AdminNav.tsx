@@ -70,14 +70,14 @@ const navClass = [
     // Mobile: floating bottom bar
     'hidden',
     // Desktop: sidebar
-    'lg:sticky lg:inset-auto lg:top-28 lg:max-h-[calc(100svh-7rem)] lg:flex-col lg:gap-0 lg:self-start lg:overflow-x-hidden lg:overflow-y-auto lg:overscroll-contain lg:border-divider lg:bg-surface lg:p-3 lg:shadow-sm lg:backdrop-blur-none',
+    'lg:sticky lg:inset-auto lg:top-6 lg:max-h-[calc(100svh-3rem)] lg:flex-col lg:gap-0 lg:self-start lg:overflow-x-hidden lg:overflow-y-auto lg:overscroll-contain lg:rounded-2xl lg:border lg:border-divider lg:bg-surface lg:p-3 lg:shadow-[0_8px_24px_rgba(73,52,58,0.08)] lg:backdrop-blur-none',
 ].join(' ');
 
 const groupClass =
-    'flex shrink-0 items-center gap-1 border-divider not-last:border-r not-last:pr-2 lg:w-full lg:flex-col lg:items-stretch lg:not-last:border-r-0 lg:not-last:border-b lg:not-last:pr-0 lg:not-last:pb-2';
+    'flex shrink-0 items-center gap-1 border-divider not-last:border-r not-last:pr-2 lg:w-full lg:flex-col lg:items-stretch lg:not-last:border-r-0 lg:not-last:border-b lg:not-last:pr-0 lg:not-last:pb-2 lg:not-last:mb-1';
 
 const linkClass =
-    'flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary sm:text-sm lg:w-full lg:gap-3';
+    'flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3 text-xs font-semibold tracking-[-0.01em] transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary sm:text-sm lg:w-full lg:gap-3';
 
 /* ───────── Component ───────── */
 
@@ -120,7 +120,7 @@ export default function AdminNav() {
         <nav ref={navRef} aria-label="Admin" className={`${navClass} lg:flex`}>
             {groups.map((group) => (
                 <div key={group.label} className={groupClass}>
-                    <h2 className="sr-only lg:not-sr-only lg:px-3 lg:pb-1 lg:pt-3 lg:text-[11px] lg:font-semibold lg:text-muted">
+                    <h2 className="sr-only lg:not-sr-only lg:px-3 lg:pb-1 lg:pt-3 lg:font-display lg:text-[12px] lg:font-bold lg:text-text">
                         {group.label}
                     </h2>
                     {group.links.map(({ href, label, mobileLabel, Icon, exact }) => {

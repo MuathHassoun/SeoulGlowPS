@@ -16,7 +16,7 @@ async function MonitorShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-[60vh] bg-background">
       <div className="mx-auto max-w-screen-2xl px-4 py-5 pb-28 sm:px-6 sm:py-8 sm:pb-28 lg:px-8 lg:pb-10">
         <WorkspaceHeader role="monitor" name={monitor.full_name} />
-        <div className="grid items-start gap-6 lg:grid-cols-[230px_minmax(0,1fr)]">
+        <div className="grid items-start gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
           <MonitorNav />
           <div className="min-w-0">{children}</div>
         </div>

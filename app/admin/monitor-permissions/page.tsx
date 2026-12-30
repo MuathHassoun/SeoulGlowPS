@@ -3,6 +3,7 @@ import MonitorPermissionsManager from '@/components/admin/users/MonitorPermissio
 import { requireAdminPage } from '@/lib/admin-auth';
 
 export const metadata: Metadata = { title: 'Monitor permissions | SeoulGlow' };
+export const instant = false;
 
 export default async function MonitorPermissionsPage() {
   await requireAdminPage();
