@@ -88,6 +88,23 @@ export const getCategoryTrail = cache(
 
 export type CategoryNode = Category & { children: Category[] };
 
+export type BrowseBrand = { brand_id: number; name: string; logo_url: string | null; product_count: number };
+
+/** Brands that have at least one active product available in the catalog. */
+export const getBrowseBrands = cache(async (): Promise<BrowseBrand[]> => {
+  await connection();
+
+  return query<BrowseBrand>(
+    `SELECT b.brand_id::int AS brand_id, b.name, b.logo_url,
+            COUNT(DISTINCT p.product_id)::int AS product_count
+     FROM brands b
+     JOIN products p ON p.brand_id = b.brand_id AND p.is_active = TRUE
+     JOIN product_variants v ON v.product_id = p.product_id AND v.is_active = TRUE
+     GROUP BY b.brand_id, b.name, b.logo_url
+     ORDER BY b.name`
+  );
+});
+
 /** Active categories grouped as top-level categories with their direct children. */
 export const getCategoryTree = cache(async (): Promise<CategoryNode[]> => {
   await connection();

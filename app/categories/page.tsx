@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import CategoryLandingCard from '@/components/category/CategoryLandingCard';
-import { getCategoryTree } from '@/lib/categories';
+import { getBrowseBrands, getCategoryTree } from '@/lib/categories';
 
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
 
@@ -30,11 +30,15 @@ function CategoriesSkeleton() {
   );
 }
 
-async function CategoriesContent() {
-  const tree = await getCategoryTree();
+type SearchParams = Record<string, string | string[] | undefined>;
+
+async function CategoriesContent({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const params = await searchParams;
+  const browseByBrand = (Array.isArray(params.by) ? params.by[0] : params.by) === 'brand';
+  const [tree, brands] = await Promise.all([getCategoryTree(), getBrowseBrands()]);
   const totalCategories = tree.reduce((total, category) => total + 1 + category.children.length, 0);
 
-  if (tree.length === 0) {
+  if (tree.length === 0 && (!browseByBrand || brands.length === 0)) {
     return (
       <div className="mt-10 rounded-3xl border border-dashed border-divider bg-surface px-6 py-16 text-center">
         <span className="mx-auto grid size-14 place-items-center rounded-full bg-rose-blush/60 text-primary"><Sparkles className="size-6" aria-hidden /></span>
@@ -72,13 +76,13 @@ async function CategoriesContent() {
                 <span className="font-semibold tabular-nums text-primary">{totalCategories}</span>
                 {totalCategories === 1 ? 'category' : 'categories'}
               </span>
-              <a href={`#category-${tree[0].category_id}`} className={`inline-flex min-h-10 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-white transition hover:bg-primary-hover ${focusRing}`}>
+              {tree.length > 0 && <a href={`#category-${tree[0].category_id}`} className={`inline-flex min-h-10 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-white transition hover:bg-primary-hover ${focusRing}`}>
                 Browse categories <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
-              </a>
+              </a>}
             </div>
           </div>
 
-          <nav aria-label="Jump to a category" className="hidden lg:block">
+          {tree.length > 0 && <nav aria-label="Jump to a category" className="hidden lg:block">
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-muted">Explore a collection</p>
             <ul className="grid grid-cols-2 gap-3">
               {tree.slice(0, 4).map((category) => (
@@ -90,10 +94,47 @@ async function CategoriesContent() {
                 </li>
               ))}
             </ul>
-          </nav>
+          </nav>}
         </div>
       </header>
 
+      <section aria-label="Choose how to browse" className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="font-display text-lg font-semibold">Browse by</h2>
+          <p className="mt-1 text-sm text-muted">Choose a product type or explore your favorite brands.</p>
+        </div>
+        <div className="inline-flex w-full rounded-2xl border border-divider bg-surface p-1 sm:w-auto" role="group" aria-label="Browse categories by">
+          <Link href="/categories" aria-current={!browseByBrand ? 'page' : undefined} className={`flex-1 rounded-xl px-4 py-2.5 text-center text-sm font-semibold transition sm:flex-none ${!browseByBrand ? 'bg-primary text-white shadow-sm' : 'text-muted hover:text-text'}`}>
+            Product type
+          </Link>
+          <Link href="/categories?by=brand" aria-current={browseByBrand ? 'page' : undefined} className={`flex-1 rounded-xl px-4 py-2.5 text-center text-sm font-semibold transition sm:flex-none ${browseByBrand ? 'bg-primary text-white shadow-sm' : 'text-muted hover:text-text'}`}>
+            Brand / company
+          </Link>
+        </div>
+      </section>
+
+      {browseByBrand ? (
+        brands.length ? (
+          <section aria-label="Browse brands" className="mt-7">
+            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
+              {brands.map((brand) => (
+                <li key={brand.brand_id}>
+                  <Link href={`/products?brand=${brand.brand_id}`} className={`group flex min-h-44 flex-col items-center justify-center rounded-3xl border border-divider bg-surface p-5 text-center shadow-sm transition hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg ${focusRing}`}>
+                    <span className="grid size-20 place-items-center overflow-hidden rounded-2xl border border-divider bg-white p-3">
+                      {brand.logo_url ? <img src={brand.logo_url} alt="" className="max-h-full max-w-full object-contain" /> : <Sparkles className="size-8 text-primary/70" aria-hidden />}
+                    </span>
+                    <span className="mt-4 line-clamp-2 font-display font-semibold text-text group-hover:text-primary" dir="auto">{brand.name}</span>
+                    <span className="mt-1 text-xs text-muted">{brand.product_count} {brand.product_count === 1 ? 'product' : 'products'}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : (
+          <div className="mt-7 rounded-3xl border border-dashed border-divider bg-surface px-6 py-16 text-center text-sm text-muted">No brands are available yet.</div>
+        )
+      ) : (
+      <>
       <nav aria-label="Category sections" className="sticky top-[calc(var(--store-header-height,6rem)_+_0.5rem)] z-20 -mx-4 mt-5 border-y border-divider bg-background/90 px-4 py-3 backdrop-blur-xl sm:mx-0 sm:rounded-2xl sm:border sm:px-3">
         <ul className="flex snap-x snap-mandatory gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {tree.map((category, index) => (
@@ -141,15 +182,17 @@ async function CategoriesContent() {
           </section>
         ))}
       </div>
+      </>
+      )}
     </>
   );
 }
 
-export default function CategoriesPage() {
+export default function CategoriesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   return (
     <div className="mx-auto w-full max-w-375 px-4 pb-16 pt-5 sm:px-8 sm:pt-8 lg:pb-24 xl:px-0">
       <Suspense fallback={<CategoriesSkeleton />}>
-        <CategoriesContent />
+        <CategoriesContent searchParams={searchParams} />
       </Suspense>
     </div>
   );
