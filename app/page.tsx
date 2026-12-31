@@ -4,8 +4,10 @@ import Advertising from '@/components/product/Advertising';
 import HomeAdPlacements from '@/components/ads/HomeAdPlacements';
 import CategoryCarousel from '@/components/category/CategoryCarousel';
 import ProductCarousel from '@/components/product/ProductCarousel';
-import { getDiscountedProducts, getProducts, getTopRatedProducts } from '@/lib/products';
+import { getAllFacets, getDiscountedProducts, getProducts, getTopRatedProducts } from '@/lib/products';
 import { getCategories } from '@/lib/categories';
+import CategoryLandingCard from '@/components/category/CategoryLandingCard';
+import Link from 'next/link';
 
 const HOME_CATEGORIES_LIMIT = 7;
 const HOME_PRODUCTS_LIMIT = 15;
@@ -138,6 +140,80 @@ async function TopRatedProducts() {
   );
 }
 
+async function RoutineCategories() {
+  const categories = await getCategories('top');
+  const preferred = ['skincare', 'haircare', 'bodycare', 'personal-care'];
+  const selected = preferred
+    .map((slug) => categories.find((category) => category.slug === slug))
+    .filter((category) => category !== undefined)
+    .slice(0, 3);
+  if (!selected.length) return null;
+
+  return (
+    <section aria-labelledby="routine-heading" className="py-6 sm:py-10">
+      <div className="mx-auto max-w-[1500px] px-4 sm:px-15 xl:px-0">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-divider pb-3">
+          <div>
+            <p className="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-primary">Find your essentials</p>
+            <h2 id="routine-heading" className="text-2xl font-medium tracking-tight sm:text-3xl">Build your beauty routine</h2>
+          </div>
+          <Link href="/categories" className="text-sm font-semibold text-primary hover:underline">Explore all categories</Link>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {selected.map((category, index) => (
+            <CategoryLandingCard
+              key={category.category_id}
+              name={category.name}
+              slug={category.slug}
+              imageUrl={category.image_url}
+              featured={index === 0}
+            />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+async function ShopByNeed() {
+  const { custom } = await getAllFacets();
+  const groups = custom.filter((group) => group.options.length > 0).slice(0, 2);
+  if (!groups.length) return null;
+
+  return (
+    <section aria-labelledby="shop-by-need-heading" className="bg-surface py-6 sm:py-10">
+      <div className="mx-auto max-w-[1500px] px-4 sm:px-15 xl:px-0">
+        <div className="mb-5 border-b border-divider pb-3">
+          <p className="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-primary">A more personal edit</p>
+          <h2 id="shop-by-need-heading" className="text-2xl font-medium tracking-tight sm:text-3xl">Explore products by what matters to you</h2>
+        </div>
+        <div className="grid gap-5 md:grid-cols-2">
+          {groups.map((group) => (
+            <div key={group.key} className="rounded-3xl border border-divider bg-background p-5 sm:p-6">
+              <h3 className="mb-4 text-lg font-semibold">{group.label}</h3>
+              <div className="flex flex-wrap gap-2">
+                {group.options.slice(0, 8).map((option) => {
+                  const params = new URLSearchParams();
+                  params.set(`f_${group.key}`, option.value);
+                  return (
+                    <Link
+                      key={option.value}
+                      href={`/products?${params.toString()}`}
+                      className="rounded-full border border-divider bg-surface px-4 py-2 text-sm transition hover:border-primary hover:text-primary"
+                    >
+                      {option.value}<span className="ms-2 text-xs text-muted">{option.count}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function Home() {
   return (
     <main className="flex flex-col bg-background pb-12 text-text">
@@ -176,6 +252,14 @@ export default function Home() {
         }
       >
         <HomeProducts />
+      </Suspense>
+
+      <Suspense fallback={null}>
+        <RoutineCategories />
+      </Suspense>
+
+      <Suspense fallback={null}>
+        <ShopByNeed />
       </Suspense>
 
       <Suspense
