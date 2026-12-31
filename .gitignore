@@ -24,7 +24,6 @@ pnpm-debug.log*
 
 # Local source material
 /notations/
-/public/uploads/
 
 # Operating system and editor files
 .DS_Store
