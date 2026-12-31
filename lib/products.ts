@@ -9,18 +9,24 @@ import { PAGE_SIZE, type CatalogFilters, type SortKey } from '@/lib/catalog-para
 type ProductRow = {
   product_id: number;
   category_id: number;
-  brand_id: number;
+  brand_id: number | null;
   name: string;
+  name_ar: string | null;
+  name_en: string | null;
   slug: string;
   description: string | null;
   price: string | number;
   discount_price: string | number | null;
+  currency: string;
+  net_content_value: string | number | null;
+  net_content_unit: string | null;
+  pack_count: number | null;
   stock_quantity: number | null;
   variant_id: number | null;
   is_active: boolean | null;
   created_at: string | Date | null;
   category_name: string;
-  brand_name: string;
+  brand_name: string | null;
   image_url: string | null;
   rating: string | number;
   num_reviews: string | number;
@@ -47,9 +53,14 @@ const VARIANT_LATERAL = `
       COALESCE(SUM(x.stock_quantity), 0)::int AS stock_quantity,
       (ARRAY_AGG(x.variant_id ORDER BY x.eff ASC, x.variant_id ASC))[1] AS variant_id,
       (ARRAY_AGG(x.price ORDER BY x.eff ASC, x.variant_id ASC))[1] AS price,
-      (ARRAY_AGG(x.discount_price ORDER BY x.eff ASC, x.variant_id ASC))[1] AS discount_price
+      (ARRAY_AGG(x.discount_price ORDER BY x.eff ASC, x.variant_id ASC))[1] AS discount_price,
+      (ARRAY_AGG(x.currency ORDER BY x.eff ASC, x.variant_id ASC))[1] AS currency,
+      (ARRAY_AGG(x.net_content_value ORDER BY x.eff ASC, x.variant_id ASC))[1] AS net_content_value,
+      (ARRAY_AGG(x.net_content_unit ORDER BY x.eff ASC, x.variant_id ASC))[1] AS net_content_unit,
+      (ARRAY_AGG(x.pack_count ORDER BY x.eff ASC, x.variant_id ASC))[1] AS pack_count
     FROM (
-      SELECT v.variant_id, v.price, v.discount_price, v.stock_quantity,
+      SELECT v.variant_id, v.price, v.discount_price, v.stock_quantity, v.currency,
+             v.net_content_value, v.net_content_unit, v.pack_count,
              CASE WHEN v.discount_price IS NOT NULL AND v.discount_price < v.price
                   THEN v.discount_price ELSE v.price END AS eff
       FROM product_variants v
@@ -64,10 +75,16 @@ const PRODUCT_SELECT = `
     p.category_id,
     p.brand_id,
     p.name,
+    p.name_ar,
+    p.name_en,
     p.slug,
     p.description,
     vr.price,
     vr.discount_price,
+    COALESCE(vr.currency, 'ILS') AS currency,
+    vr.net_content_value,
+    vr.net_content_unit,
+    vr.pack_count,
     vr.stock_quantity,
     vr.variant_id,
     p.is_active,
@@ -79,7 +96,7 @@ const PRODUCT_SELECT = `
     COALESCE(rv.num_reviews, 0) AS num_reviews
   FROM products p
   JOIN categories c ON c.category_id = p.category_id
-  JOIN brands b ON b.brand_id = p.brand_id
+  LEFT JOIN brands b ON b.brand_id = p.brand_id
   LEFT JOIN LATERAL (
     SELECT pi.image_url
     FROM product_images pi
@@ -106,16 +123,22 @@ function mapProduct(row: ProductRow): Product {
     category_id: row.category_id,
     brand_id: row.brand_id,
     name: row.name,
+    name_ar: row.name_ar,
+    name_en: row.name_en,
     slug: row.slug,
     description: row.description,
     price,
+    currency: row.currency || 'ILS',
+    net_content_value: toNumber(row.net_content_value),
+    net_content_unit: row.net_content_unit,
+    pack_count: row.pack_count,
     discount_price: discount !== null && discount < price ? discount : null,
     stock_quantity: row.stock_quantity ?? 0,
     variant_id: row.variant_id !== null && row.variant_id !== undefined ? Number(row.variant_id) : undefined,
     is_active: row.is_active ?? true,
     created_at: toISO(row.created_at),
     category_name: row.category_name,
-    brand_name: row.brand_name,
+    brand_name: row.brand_name ?? undefined,
     image_url: row.image_url ?? undefined,
     rating: toNumber(row.rating) ?? 0,
     num_reviews: toNumber(row.num_reviews) ?? 0,
@@ -250,9 +273,13 @@ export const getProductVariants = cache(async (productId: number): Promise<Produ
     discount_price: string | number | null;
     currency: string;
     stock_quantity: number;
+    net_content_value: string | number | null;
+    net_content_unit: string | null;
+    pack_count: number | null;
   }>(
-    `SELECT variant_id, product_id, sku, variant_name, options,
-            price, discount_price, currency, stock_quantity
+    `SELECT variant_id, product_id, variant_name, options,
+            price, discount_price, currency, stock_quantity,
+            net_content_value, net_content_unit, pack_count
      FROM product_variants
      WHERE product_id = $1 AND is_active = TRUE
      ORDER BY variant_id`,
@@ -266,15 +293,20 @@ export const getProductVariants = cache(async (productId: number): Promise<Produ
     return {
       variant_id: Number(r.variant_id),
       product_id: Number(r.product_id),
-      sku: r.sku,
+      sku: null,
       variant_name: r.variant_name,
       options: Object.fromEntries(
-        Object.entries(r.options ?? {}).map(([k, v]) => [k, String(v)])
+        Object.entries(r.options ?? {})
+          .filter(([key]) => /^(shade|color|colour|size|volume|scent)$/i.test(key))
+          .map(([k, v]) => [k, String(v)])
       ),
       price,
       discount_price: discount !== null && discount < price ? discount : null,
       currency: r.currency,
       stock_quantity: Number(r.stock_quantity ?? 0),
+      net_content_value: toNumber(r.net_content_value),
+      net_content_unit: r.net_content_unit,
+      pack_count: r.pack_count,
     };
   });
 });

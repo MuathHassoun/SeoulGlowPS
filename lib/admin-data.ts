@@ -260,27 +260,80 @@ export interface AdminProductDetail {
   product_id: number;
   category_id: number;
   brand_id: number | null;
+  brand_name: string | null;
+  category_name: string;
   name: string;
+  name_ar: string | null;
+  name_en: string | null;
   slug: string;
   description: string | null;
   model_number: string | null;
   is_active: boolean;
   image_url: string | null;
   variant_count: number;
+  variant_id: number | null;
+  sku: string | null;
+  variant_name: string | null;
+  price: number | null;
+  discount_price: number | null;
+  stock_quantity: number | null;
+  barcode: string | null;
+  gtin: string | null;
+  fnsku: string | null;
+  net_content_value: number | null;
+  net_content_unit: string | null;
+  pack_count: number | null;
+  wholesale_price: number | null;
+  source_item_number: string | null;
+  source_page: number | null;
+  raw_data: unknown;
 }
 
-export async function getProductAdmin(id: number): Promise<AdminProductDetail | null> {
-  const rows = await query<AdminProductDetail>(
+export async function getProductAdmin(id: number, includeAdminOnlyData = true): Promise<AdminProductDetail | null> {
+  const privateSelect = includeAdminOnlyData
+    ? 'vc.wholesale_price, ci.source_item_number, ci.source_page, ci.raw_data'
+    : 'NULL::numeric AS wholesale_price, NULL::text AS source_item_number, NULL::int AS source_page, NULL::jsonb AS raw_data';
+  const privateJoins = includeAdminOnlyData
+    ? 'LEFT JOIN variant_costs vc ON vc.variant_id = v.variant_id LEFT JOIN catalog_import ci ON ci.product_id = p.product_id'
+    : '';
+  const rows = await query<Omit<AdminProductDetail, 'price' | 'discount_price' | 'wholesale_price' | 'net_content_value'> & {
+    price: number | string | null;
+    discount_price: number | string | null;
+    wholesale_price: number | string | null;
+    net_content_value: number | string | null;
+  }>(
     `SELECT p.product_id::int AS product_id, p.category_id::int AS category_id,
-            p.brand_id::int AS brand_id, p.name, p.slug, p.description, p.model_number, p.is_active,
+         p.brand_id::int AS brand_id, b.name AS brand_name, c.name AS category_name,
+         p.name, p.name_ar, p.name_en, p.slug, p.description,
+            p.model_number, p.is_active,
             (SELECT image_url FROM product_images i
                WHERE i.product_id = p.product_id
                ORDER BY i.is_main DESC, i.display_order, i.image_id LIMIT 1) AS image_url,
-            (SELECT COUNT(*) FROM product_variants v WHERE v.product_id = p.product_id)::int AS variant_count
-     FROM products p WHERE p.product_id = $1`,
+            (SELECT COUNT(*) FROM product_variants all_v WHERE all_v.product_id = p.product_id)::int AS variant_count,
+            v.variant_id::int AS variant_id, v.sku, v.variant_name, v.price, v.discount_price,
+            v.stock_quantity, v.barcode, v.gtin, v.fnsku, v.net_content_value,
+            v.net_content_unit, v.pack_count, ${privateSelect}
+     FROM products p
+     JOIN categories c ON c.category_id = p.category_id
+     LEFT JOIN brands b ON b.brand_id = p.brand_id
+     LEFT JOIN LATERAL (
+       SELECT * FROM product_variants pv
+       WHERE pv.product_id = p.product_id
+       ORDER BY pv.variant_id LIMIT 1
+     ) v ON TRUE
+     ${privateJoins}
+     WHERE p.product_id = $1`,
     [id]
   );
-  return rows[0] ?? null;
+  const row = rows[0];
+  if (!row) return null;
+  return {
+    ...row,
+    price: row.price === null ? null : Number(row.price),
+    discount_price: row.discount_price === null ? null : Number(row.discount_price),
+    wholesale_price: row.wholesale_price === null ? null : Number(row.wholesale_price),
+    net_content_value: row.net_content_value === null ? null : Number(row.net_content_value),
+  };
 }
 
 /* ---------------- Users ---------------- */

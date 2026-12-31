@@ -1,10 +1,10 @@
 // components/product/Advertising.tsx
 'use client';
 
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, Flower2, Pause, Play, ShieldCheck, Sparkles, Star } from 'lucide-react';
+import { ArrowUpRight, Flower2, Pause, Play, ShieldCheck, Sparkles, Star } from 'lucide-react';
 import type { Product } from '@/types';
 
 interface Props {
@@ -32,21 +32,11 @@ const subscribeMotion = (onChange: () => void) => {
   return () => mq.removeEventListener('change', onChange);
 };
 
-function ControlButton({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={label}
-      className={`grid size-11 cursor-pointer place-items-center rounded-full border border-divider bg-surface transition-colors hover:bg-beige ${focusClass}`}
-    >
-      {children}
-    </button>
-  );
-}
-
 export default function Advertising({ products }: Props) {
-  const slides = products.slice(0, MAX_SLIDES);
+  // المنتجات المتوفرة أولاً
+  const slides = [...products]
+    .sort((a, b) => Number((b.stock_quantity ?? 0) > 0) - Number((a.stock_quantity ?? 0) > 0))
+    .slice(0, MAX_SLIDES);
   const count = slides.length;
 
   const [index, setIndex] = useState(0);
@@ -74,7 +64,10 @@ export default function Advertising({ products }: Props) {
 
   return (
     <section className="w-full bg-background text-text" aria-roledescription="carousel" aria-label="Featured deals">
+      <style>{'@keyframes ad-ring { from { stroke-dashoffset: 100 } to { stroke-dashoffset: 0 } }'}</style>
+
       <div
+        className="mx-auto max-w-375 px-4 pt-3 sm:px-15 xl:px-0"
         onPointerEnter={(e) => e.pointerType === 'mouse' && setHovered(true)}
         onPointerLeave={() => setHovered(false)}
         onFocus={() => setFocused(true)}
@@ -83,7 +76,7 @@ export default function Advertising({ products }: Props) {
         }}
       >
         <div
-          className="luxury-hero overflow-hidden"
+          className="luxury-hero overflow-hidden rounded-3xl border border-divider"
           onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
           onTouchEnd={(e) => {
             if (touchX.current === null) return;
@@ -101,8 +94,13 @@ export default function Advertising({ products }: Props) {
                 product.discount_price != null && product.discount_price < product.price
                   ? product.discount_price
                   : null;
-              const rating = Math.round(product.rating ?? 0);
+              const rating = product.rating ?? 0;
               const inStock = (product.stock_quantity ?? 0) > 0;
+
+              const contentLabel =
+                product.net_content_value && product.net_content_unit
+                  ? `${product.net_content_value} ${product.net_content_unit}`
+                  : null;
 
               return (
                 <div
@@ -111,78 +109,84 @@ export default function Advertising({ products }: Props) {
                   aria-roledescription="slide"
                   aria-label={`${i + 1} of ${count}`}
                   inert={i !== current}
-                  className="w-full shrink-0"
+                  className="grid w-full shrink-0 grid-cols-[minmax(0,1fr)_auto] content-center items-center gap-x-3 gap-y-4 p-4 sm:gap-x-8 sm:p-6 lg:min-h-80 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:px-14"
                 >
-                  <div className="mx-auto flex h-full max-w-7xl flex-col gap-6 px-4 py-6 sm:px-8 md:flex-row md:items-center md:gap-12 md:py-10 lg:px-12">
-                    <div className="luxury-card relative aspect-4/3 w-full overflow-hidden rounded-3xl bg-surface md:order-last md:aspect-square md:max-w-120 md:flex-1">
+                  {/* الاسم والزر */}
+                  <div className="flex min-w-0 flex-col items-start gap-3 text-start">
+                    {product.brand_name && (
+                      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">{product.brand_name}</p>
+                    )}
+                    <h2 dir="auto" className="font-display line-clamp-3 text-xl leading-tight sm:text-3xl lg:text-4xl">
+                      {product.name}
+                    </h2>
+                    {product.description && (
+                      <p dir="auto" className="line-clamp-2 hidden max-w-sm text-sm leading-6 text-muted sm:block">
+                        {product.description}
+                      </p>
+                    )}
+                    <Link
+                      href={`/product/${product.slug}`}
+                      className={`brand-cta-shadow inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-6 text-sm font-semibold text-white transition-colors hover:bg-primary-hover ${focusClass}`}
+                    >
+                      {inStock ? 'Shop now' : 'View product'}
+                      <ArrowUpRight aria-hidden className="size-4" />
+                    </Link>
+                  </div>
+
+                  {/* المنتج وحوله دوائر متموجة */}
+                  <div className="relative grid size-36 place-items-center sm:size-64 lg:size-72">
+                    <span aria-hidden className="absolute inset-0 rounded-full border border-primary/10" />
+                    <span aria-hidden className="absolute inset-[7%] rounded-full border border-primary/20" />
+                    <div className="luxury-card relative size-[84%] overflow-hidden rounded-full bg-surface">
                       {product.image_url ? (
                         <Image
                           src={product.image_url}
                           alt={product.name}
                           fill
-                          sizes="(max-width: 768px) 100vw, 480px"
-                          className="object-contain p-4"
+                          sizes="(max-width: 640px) 128px, 256px"
+                          className="object-contain p-3 sm:p-6"
                           preload={i === 0}
                         />
                       ) : (
-                        <p className="absolute inset-0 grid place-items-center font-display text-4xl">SeoulGlow</p>
-                      )}
-                      {sale !== null && (
-                        <span className="absolute left-4 top-4 rounded-full bg-primary px-3 py-1.5 text-sm font-semibold text-white">
-                          -{Math.round(((product.price - sale) / product.price) * 100)}%
-                        </span>
+                        <p className="absolute inset-0 grid place-items-center font-display text-lg">SeoulGlow</p>
                       )}
                     </div>
+                    {sale !== null && (
+                      <span className="absolute inset-s-0 top-1 grid size-12 -rotate-12 place-items-center rounded-full bg-primary text-xs font-bold text-white sm:size-16 sm:text-base">
+                        -{Math.round(((product.price - sale) / product.price) * 100)}%
+                      </span>
+                    )}
+                  </div>
 
-                    <div className="flex min-w-0 flex-col items-center gap-4 text-center md:flex-1 md:items-start md:text-left">
-                      <h2
-                        dir="auto"
-                        className="font-display line-clamp-2 text-3xl leading-tight tracking-[-0.02em] sm:text-4xl lg:text-5xl"
-                      >
-                        {product.name}
-                      </h2>
-
-                      {product.description && (
-                        <p dir="auto" className="line-clamp-2 max-w-lg text-sm leading-7 text-muted sm:text-base">
-                          {product.description}
-                        </p>
-                      )}
-
-                      {rating > 0 && (
-                        <div className="flex gap-1" role="img" aria-label={`Rated ${rating} out of 5`}>
-                          {[1, 2, 3, 4, 5].map((star) => (
-                            <Star
-                              key={star}
-                              aria-hidden="true"
-                              className={`size-4.5 text-primary ${star <= rating ? 'fill-dusty-rose' : ''}`}
-                            />
-                          ))}
+                  {/* بطاقة السعر */}
+                  <div className="col-span-2 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-divider bg-surface/80 px-4 py-3 backdrop-blur lg:col-span-1 lg:w-64 lg:flex-col lg:items-stretch lg:justify-self-end lg:p-5">
+                    <p className="flex flex-wrap items-baseline gap-x-2">
+                      <span className="text-2xl font-semibold lg:text-3xl">{priceFormat.format(sale ?? product.price)}</span>
+                      {sale !== null && <del className="text-sm text-muted">{priceFormat.format(product.price)}</del>}
+                    </p>
+                    <dl className="flex flex-wrap gap-x-4 gap-y-1 text-xs lg:flex-col lg:gap-0 lg:divide-y lg:divide-divider lg:border-t lg:border-divider">
+                      <div className="flex justify-between gap-2 lg:py-2">
+                        <dt className="text-muted">Availability</dt>
+                        <dd className={`font-semibold ${inStock ? 'text-success' : 'text-muted'}`}>
+                          {inStock ? 'In stock' : 'Out of stock'}
+                        </dd>
+                      </div>
+                      {contentLabel && (
+                        <div className="flex justify-between gap-2 lg:py-2">
+                          <dt className="text-muted">Size</dt>
+                          <dd className="font-semibold">{contentLabel}</dd>
                         </div>
                       )}
-
-                      <div className="flex flex-wrap items-baseline justify-center gap-x-3 gap-y-1 md:justify-start">
-                        <p className="text-3xl font-semibold">{priceFormat.format(sale ?? product.price)}</p>
-                        {sale !== null && (
-                          <>
-                            <del className="text-lg text-muted">{priceFormat.format(product.price)}</del>
-                            <p className="text-sm font-semibold text-primary">
-                              Save {priceFormat.format(product.price - sale)}
-                            </p>
-                          </>
-                        )}
-                      </div>
-
-                      <p className={`text-sm font-semibold ${inStock ? 'text-success' : 'text-muted'}`}>
-                        {inStock ? 'In stock' : 'Out of stock'}
-                      </p>
-
-                      <Link
-                        href={`/product/${product.slug}`}
-                        className={`brand-cta-shadow inline-flex min-h-12 w-full max-w-64 items-center justify-center rounded-full bg-primary px-8 font-semibold text-white transition-colors hover:bg-primary-hover ${focusClass}`}
-                      >
-                        {inStock ? 'Shop now' : 'View product'}
-                      </Link>
-                    </div>
+                      {rating > 0 && (
+                        <div className="flex justify-between gap-2 lg:py-2">
+                          <dt className="text-muted">Rating</dt>
+                          <dd className="flex items-center gap-1 font-semibold">
+                            <Star aria-hidden className="size-3.5 fill-dusty-rose text-primary" />
+                            {rating.toFixed(1)}
+                          </dd>
+                        </div>
+                      )}
+                    </dl>
                   </div>
                 </div>
               );
@@ -191,48 +195,60 @@ export default function Advertising({ products }: Props) {
         </div>
 
         {count > 1 && (
-          <div className="flex items-center justify-center gap-3 py-3">
-            <ControlButton label="Previous slide" onClick={() => go(-1)}>
-              <ChevronLeft className="size-5" aria-hidden="true" />
-            </ControlButton>
-
-            <div className="flex items-center">
-              {slides.map((product, i) => (
+          <div className="flex items-center justify-center gap-1 py-2 sm:gap-2">
+            {slides.map((product, i) => {
+              const active = i === current;
+              return (
                 <button
                   key={product.slug}
                   type="button"
-                  aria-label={`Go to slide ${i + 1}`}
-                  aria-current={i === current}
+                  aria-label={`Go to slide ${i + 1}: ${product.name}`}
+                  aria-current={active}
                   onClick={() => setIndex(i)}
-                  className={`grid h-11 min-w-6 cursor-pointer place-items-center px-1 ${focusClass}`}
+                  className={`relative grid size-12 cursor-pointer place-items-center rounded-full transition ${focusClass} ${active ? '' : 'opacity-60 hover:opacity-100'}`}
                 >
-                  <span
-                    className={`h-2.5 rounded-full transition-all ${i === current ? 'w-6 bg-primary' : 'w-2.5 bg-dusty-rose'}`}
-                  />
+                  <span className="relative block size-9 overflow-hidden rounded-full border border-divider bg-surface">
+                    {product.image_url && (
+                      <Image src={product.image_url} alt="" fill sizes="36px" className="object-contain p-1" />
+                    )}
+                  </span>
+                  {active && (
+                    <svg aria-hidden viewBox="0 0 48 48" className="absolute inset-0 -rotate-90 text-primary">
+                      <circle
+                        cx="24"
+                        cy="24"
+                        r="22"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        pathLength={100}
+                        strokeDasharray={100}
+                        style={autoplay ? { animation: `ad-ring ${AUTOPLAY_MS}ms linear forwards` } : undefined}
+                      />
+                    </svg>
+                  )}
                 </button>
-              ))}
-            </div>
-
-            <ControlButton label="Next slide" onClick={() => go(1)}>
-              <ChevronRight className="size-5" aria-hidden="true" />
-            </ControlButton>
+              );
+            })}
 
             {!reducedMotion && (
-              <ControlButton
-                label={stopped ? 'Start slideshow' : 'Pause slideshow'}
+              <button
+                type="button"
                 onClick={() => setStopped((value) => !value)}
+                aria-label={stopped ? 'Start slideshow' : 'Pause slideshow'}
+                className={`ms-1 grid size-9 cursor-pointer place-items-center rounded-full border border-divider bg-surface transition-colors hover:bg-beige ${focusClass}`}
               >
-                {stopped ? <Play className="size-4" aria-hidden="true" /> : <Pause className="size-4" aria-hidden="true" />}
-              </ControlButton>
+                {stopped ? <Play className="size-4" aria-hidden /> : <Pause className="size-4" aria-hidden />}
+              </button>
             )}
           </div>
         )}
       </div>
 
-      <ul className="mx-auto grid max-w-7xl grid-cols-3 divide-x divide-divider border-y border-divider px-4 py-4 text-muted">
+      <ul className="mx-auto flex max-w-375 items-center justify-between gap-2 border-y border-divider px-4 py-2.5 text-muted sm:justify-center sm:gap-10">
         {perks.map(({ label, Icon }) => (
-          <li key={label} className="flex flex-col items-center gap-1.5 px-2 text-center text-xs sm:flex-row sm:justify-center sm:gap-2.5 sm:text-sm">
-            <Icon className="size-5 text-primary" strokeWidth={1.5} aria-hidden="true" />
+          <li key={label} className="flex items-center gap-1.5 text-[11px] sm:text-xs">
+            <Icon className="size-4 shrink-0 text-primary" strokeWidth={1.5} aria-hidden />
             {label}
           </li>
         ))}

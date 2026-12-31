@@ -90,12 +90,24 @@ CREATE TABLE IF NOT EXISTS products (
     brand_id BIGINT
         REFERENCES brands(brand_id) ON DELETE SET NULL,
     name VARCHAR(250) NOT NULL,
+    name_ar VARCHAR(300),
+    name_en VARCHAR(300),
     slug VARCHAR(250) NOT NULL UNIQUE,
     description TEXT,
     model_number VARCHAR(150),
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Import source tracking; raw source rows are retained for staff workflows.
+CREATE TABLE IF NOT EXISTS catalog_import (
+    source_item_number VARCHAR(30) PRIMARY KEY,
+    source_page INT,
+    product_id BIGINT NOT NULL UNIQUE
+        REFERENCES products(product_id) ON DELETE CASCADE,
+    raw_data JSONB NOT NULL,
+    imported_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS product_images (
@@ -105,7 +117,8 @@ CREATE TABLE IF NOT EXISTS product_images (
     image_url TEXT NOT NULL,
     alt_text VARCHAR(255),
     display_order INT NOT NULL DEFAULT 0,
-    is_main BOOLEAN NOT NULL DEFAULT FALSE
+    is_main BOOLEAN NOT NULL DEFAULT FALSE,
+    sha256 CHAR(64)
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_main_image_per_product
@@ -120,6 +133,12 @@ CREATE TABLE IF NOT EXISTS product_variants (
     sku VARCHAR(100) UNIQUE,
     variant_name VARCHAR(200),
     options JSONB NOT NULL DEFAULT '{}'::JSONB,
+    barcode VARCHAR(50),
+    gtin VARCHAR(14),
+    fnsku VARCHAR(20),
+    net_content_value NUMERIC(10, 2) CHECK (net_content_value > 0),
+    net_content_unit VARCHAR(10),
+    pack_count INT CHECK (pack_count > 0),
 
     price NUMERIC(12, 2) NOT NULL CHECK (price >= 0),
     discount_price NUMERIC(12, 2),
@@ -133,6 +152,15 @@ CREATE TABLE IF NOT EXISTS product_variants (
     CHECK (jsonb_typeof(options) = 'object'),
     CHECK (discount_price IS NULL
            OR (discount_price >= 0 AND discount_price <= price))
+);
+
+-- Wholesale costs are kept separate from public variant pricing.
+CREATE TABLE IF NOT EXISTS variant_costs (
+    variant_id BIGINT PRIMARY KEY
+        REFERENCES product_variants(variant_id) ON DELETE CASCADE,
+    wholesale_price NUMERIC(12, 2) NOT NULL CHECK (wholesale_price >= 0),
+    currency CHAR(3) NOT NULL DEFAULT 'ILS',
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS variant_images (
@@ -314,8 +342,13 @@ CREATE INDEX IF NOT EXISTS idx_variants_product
     ON product_variants(product_id);
 CREATE INDEX IF NOT EXISTS idx_variants_price
     ON product_variants(price);
+CREATE INDEX IF NOT EXISTS idx_variants_barcode
+    ON product_variants(barcode)
+    WHERE barcode IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_product_images_product
     ON product_images(product_id);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_product_image_url
+    ON product_images(product_id, image_url);
 CREATE INDEX IF NOT EXISTS idx_product_attribute_attribute
     ON product_attribute_values(attribute_id);
 CREATE INDEX IF NOT EXISTS idx_price_history_variant_date

@@ -1,5 +1,5 @@
 // lib/format.ts
-const priceFormatter = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+const priceFormatter = new Intl.NumberFormat('en-IL', { style: 'currency', currency: 'ILS' });
 
 const dateFormatter = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric',

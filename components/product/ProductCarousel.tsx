@@ -1,7 +1,8 @@
 // components/product/ProductCarousel.tsx
 'use client';
 
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import type { PointerEvent as ReactPointerEvent } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import ProductCard from './ProductCard';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
@@ -34,8 +35,8 @@ function subscribe(onChange: () => void) {
 }
 
 const getSnapshot = () =>
-  window.matchMedia(LG).matches ? 4 : window.matchMedia(SM).matches ? 2 : 1;
-const getServerSnapshot = () => 4;
+  window.matchMedia(LG).matches ? 5 : window.matchMedia(SM).matches ? 3 : 2;
+const getServerSnapshot = () => 5;
 
 function usePerPage() {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
@@ -96,19 +97,69 @@ function Slider({
 
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [dragOffset, setDragOffset] = useState(0);
+  const dragOffsetRef = useRef(0);
+  const dragStart = useRef<{ x: number; y: number } | null>(null);
+  const didDrag = useRef(false);
 
   const next = useCallback(() => setIndex((i) => (i + 1) % count), [count]);
   const prev = useCallback(() => setIndex((i) => (i - 1 + count) % count), [count]);
 
   useEffect(() => {
-    if (paused || count <= 1) return;
+    if (paused || dragging || count <= 1) return;
     const t = setTimeout(next, AUTOPLAY_MS);
     return () => clearTimeout(t);
-  }, [index, paused, count, next]);
+  }, [index, paused, dragging, count, next]);
+
+  const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (count <= 1 || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    dragStart.current = { x: event.clientX, y: event.clientY };
+    didDrag.current = false;
+    dragOffsetRef.current = 0;
+    setDragOffset(0);
+    setDragging(true);
+    const target = event.target instanceof Element
+      ? event.target.closest('a, button') ?? event.currentTarget
+      : event.currentTarget;
+    target.setPointerCapture(event.pointerId);
+  };
+
+  const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!dragStart.current) return;
+    const dx = event.clientX - dragStart.current.x;
+    const dy = event.clientY - dragStart.current.y;
+    if (!didDrag.current && Math.abs(dy) > Math.abs(dx) + 8) {
+      dragStart.current = null;
+      setDragging(false);
+      dragOffsetRef.current = 0;
+      setDragOffset(0);
+      return;
+    }
+    if (Math.abs(dx) > 7) didDrag.current = true;
+    if (didDrag.current) {
+      dragOffsetRef.current = dx;
+      setDragOffset(dx);
+    }
+  };
+
+  const finishPointer = (event: ReactPointerEvent<HTMLDivElement>, cancelled = false) => {
+    if (!dragStart.current) return;
+    const threshold = Math.min(120, Math.max(48, event.currentTarget.clientWidth * 0.12));
+    const finalOffset = dragOffsetRef.current;
+    if (!cancelled && Math.abs(finalOffset) >= threshold) {
+      if (finalOffset < 0) next();
+      else prev();
+    }
+    dragStart.current = null;
+    setDragging(false);
+    dragOffsetRef.current = 0;
+    setDragOffset(0);
+  };
 
   const dots =
     count > 1 ? (
-      <div className="flex items-center gap-2" role="tablist" aria-label={`${title} slides`}>
+      <div className="flex items-center gap-1.5" role="tablist" aria-label={`${title} slides`}>
         {pages.map((_, i) => (
           <button
             key={i}
@@ -117,34 +168,37 @@ function Slider({
             aria-selected={i === index}
             aria-label={`Go to slide ${i + 1}`}
             onClick={() => setIndex(i)}
-            className={`h-2.5 cursor-pointer rounded-full transition-all ${
-              i === index ? 'w-6 bg-primary' : 'w-2.5 bg-rose-blush hover:bg-dusty-rose'
+            className={`h-2 cursor-pointer rounded-full transition-all ${
+              i === index ? 'w-5 bg-primary' : 'w-2 bg-rose-blush hover:bg-dusty-rose'
             }`}
           />
         ))}
       </div>
     ) : null;
 
+  const arrowClass =
+    'absolute top-[33%] flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-surface/90 shadow transition hover:bg-primary-hover hover:text-white md:size-10';
+
   return (
     <section
       aria-labelledby={id}
       aria-roledescription="carousel"
-      className={`py-4 sm:py-6 ${className}`}
+      className={`py-3 sm:py-4 ${className}`}
     >
       {/* Header */}
-      <div className="mx-auto max-w-[1500px] px-4 sm:px-15 md:px-15 xl:px-0">
+      <div className="mx-auto max-w-375 px-4 sm:px-15 xl:px-0">
         <div
-          className={`relative mb-4 flex items-center border-b border-divider pb-3 ${
+          className={`relative mb-3 flex items-center border-b border-divider pb-2 ${
             centered ? 'justify-center' : 'justify-between'
           }`}
         >
-          <h2 id={id} className="text-2xl font-medium tracking-tight sm:text-3xl">
+          <h2 id={id} className="text-xl font-medium tracking-tight sm:text-2xl">
             {title}
           </h2>
 
           <span
             aria-hidden
-            className={`absolute -bottom-px h-[4px] w-12 rounded-full bg-primary sm:w-35 ${
+            className={`absolute -bottom-px h-0.75 w-12 rounded-full bg-primary sm:w-24 ${
               centered ? 'left-1/2 -translate-x-1/2' : 'left-0'
             }`}
           />
@@ -156,16 +210,26 @@ function Slider({
 
       {/* Slider */}
       <div
-        className="relative mx-auto max-w-[1500px] px-4 sm:px-15 md:px-15 xl:px-0"
+        className="relative mx-auto max-w-375 px-4 sm:px-15 xl:px-0"
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
         onFocus={() => setPaused(true)}
         onBlur={() => setPaused(false)}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={(event) => finishPointer(event)}
+        onPointerCancel={(event) => finishPointer(event, true)}
+        onClickCapture={(event) => {
+          if (!didDrag.current) return;
+          event.preventDefault();
+          event.stopPropagation();
+          didDrag.current = false;
+        }}
       >
-        <div className="overflow-hidden py-2">
+        <div className="touch-pan-y cursor-grab overflow-hidden py-2 active:cursor-grabbing">
           <div
-            className="flex transition-transform duration-500 ease-out motion-reduce:transition-none"
-            style={{ transform: `translateX(-${index * 100}%)` }}
+            className={`flex ${dragging ? '' : 'transition-transform duration-500 ease-out motion-reduce:transition-none'}`}
+            style={{ transform: `translateX(calc(-${index * 100}% + ${dragOffset}px))` }}
           >
             {pages.map((page, p) => (
               <div
@@ -175,7 +239,7 @@ function Slider({
                 aria-label={`${p + 1} of ${count}`}
                 aria-hidden={p !== index}
                 inert={p !== index}
-                className="grid w-full shrink-0 grid-cols-1 content-start gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4"
+                className="grid w-full shrink-0 grid-cols-2 content-start gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5"
               >
                 {page.map((item) =>
                   item === 'more' ? (
@@ -192,21 +256,11 @@ function Slider({
         {/* Arrows */}
         {count > 1 && (
           <>
-            <button
-              type="button"
-              onClick={prev}
-              aria-label="Previous slide"
-              className="absolute left-1 top-[33%] flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-surface/90 shadow transition hover:bg-primary-hover hover:text-white sm:left-8 sm:size-10 lg:size-12 xl:-left-5"
-            >
-              <ChevronLeft className="size-5 lg:size-6" />
+            <button type="button" onClick={prev} aria-label="Previous slide" className={`${arrowClass} left-1 sm:left-3 xl:-left-5`}>
+              <ChevronLeft className="size-5" />
             </button>
-            <button
-              type="button"
-              onClick={next}
-              aria-label="Next slide"
-              className="absolute right-1 top-[33%] flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-surface/90 shadow transition hover:bg-primary-hover hover:text-white sm:right-8 sm:size-10 lg:size-12 xl:-right-5"
-            >
-              <ChevronRight className="size-5 lg:size-6" />
+            <button type="button" onClick={next} aria-label="Next slide" className={`${arrowClass} right-1 sm:right-3 xl:-right-5`}>
+              <ChevronRight className="size-5" />
             </button>
           </>
         )}
@@ -214,7 +268,7 @@ function Slider({
 
       {/* Bottom dots: always for Featured products, only below md for Top rated */}
       {dots && (
-        <div className={`mt-4 flex justify-center ${centered ? '' : 'md:hidden'}`}>{dots}</div>
+        <div className={`mt-3 flex justify-center ${centered ? '' : 'md:hidden'}`}>{dots}</div>
       )}
     </section>
   );

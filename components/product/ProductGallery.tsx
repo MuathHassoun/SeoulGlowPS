@@ -18,7 +18,7 @@ const focusRing =
 const hideScrollbar = '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden';
 
 const arrowBase =
-  'absolute top-1/2 hidden size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-surface/90 text-text shadow-md ring-1 ring-text/5 transition hover:bg-surface lg:flex opacity-0 group-hover/gallery:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100';
+  'absolute top-1/2 hidden size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-surface/90 text-text shadow-md ring-1 ring-text/5 transition hover:bg-surface lg:flex opacity-0 group-hover/gallery:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100';
 
 export default function ProductGallery({ images, name, badge }: Props) {
   const count = images.length;
@@ -92,20 +92,20 @@ export default function ProductGallery({ images, name, badge }: Props) {
 
   if (count === 0) {
     return (
-      <div className="relative flex aspect-square w-full items-center justify-center rounded-2xl bg-background text-2xl font-bold">
-        <span className="text-primary">Pro</span>Shop
+      <div className="relative mx-auto flex aspect-square w-full max-w-140 items-center justify-center rounded-2xl bg-background text-2xl font-bold lg:mx-0">
+        <span className="text-primary">Seoul</span>Glow
       </div>
     );
   }
 
   return (
-    <div className="flex w-full max-w-[780px] flex-col gap-3 lg:flex-row lg:gap-4">
+    <div className="mx-auto flex w-full max-w-140 flex-col gap-3 lg:mx-0 lg:flex-row">
       {count > 1 && (
-        <div className="relative hidden lg:order-first lg:block lg:w-[72px] lg:shrink-0">
+        <div className="relative hidden lg:order-first lg:block lg:w-14 lg:shrink-0">
           <ul
             ref={rail}
             aria-label="Product images"
-            className={`absolute inset-0 flex flex-col gap-2 overflow-y-auto ${hideScrollbar}`}
+            className={`absolute inset-0 flex flex-col gap-2 overflow-y-auto p-0.5 ${hideScrollbar}`}
           >
             {images.map((url, i) => (
               <li key={`${url}-${i}`} className="shrink-0">
@@ -123,7 +123,7 @@ export default function ProductGallery({ images, name, badge }: Props) {
                       : 'opacity-60 ring-1 ring-divider hover:opacity-100'
                   }`}
                 >
-                  <Image src={url} alt="" fill sizes="72px" className="object-contain p-1" />
+                  <Image src={url} alt="" fill sizes="56px" className="object-contain p-1" />
                 </button>
               </li>
             ))}
@@ -136,7 +136,7 @@ export default function ProductGallery({ images, name, badge }: Props) {
           role="group"
           aria-roledescription="carousel"
           aria-label={`${name} images`}
-          className="relative aspect-square w-full overflow-hidden rounded-2xl bg-background lg:max-h-[calc(100svh-9rem)]"
+          className="relative aspect-square w-full overflow-hidden rounded-2xl bg-background"
         >
           <div
             ref={track}
@@ -159,17 +159,17 @@ export default function ProductGallery({ images, name, badge }: Props) {
                   alt={i === 0 ? name : `${name}, image ${i + 1}`}
                   fill
                   priority={i === 0}
-                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  sizes="(max-width: 600px) 100vw, 560px"
                   draggable={false}
                   style={{ transformOrigin: 'var(--ox, 50%) var(--oy, 50%)' }}
-                  className="object-contain p-5 transition-transform duration-200 ease-out motion-reduce:transition-none sm:p-8 [@media(hover:hover)]:group-hover/slide:scale-[1.8]"
+                  className="object-contain p-4 transition-transform duration-200 ease-out motion-reduce:transition-none [@media(hover:hover)]:group-hover/slide:scale-[1.8]"
                 />
               </div>
             ))}
           </div>
 
           {badge && (
-            <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-error/100 px-2.5 py-1 text-xs font-semibold text-white">
+            <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-error px-2.5 py-1 text-xs font-semibold text-white">
               {badge}
             </span>
           )}

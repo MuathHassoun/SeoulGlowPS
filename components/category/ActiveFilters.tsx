@@ -11,7 +11,7 @@ interface Props {
 
 const money = new Intl.NumberFormat('en-US', {
   style: 'currency',
-  currency: 'USD',
+  currency: 'ILS',
   maximumFractionDigits: 0,
 });
 

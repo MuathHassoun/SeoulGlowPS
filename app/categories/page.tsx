@@ -68,7 +68,7 @@ async function CategoriesContent() {
           <ul className={cardGrid}>
             {(top.children.length > 0 ? top.children : [top]).map((c) => (
               <li key={c.slug} className="min-w-0">
-                <CategoryCard name={c.name} image_url={c.image_url} href={`/category/${c.slug}`} />
+                <CategoryCard name={c.name} slug={c.slug} image_url={c.image_url} href={`/category/${c.slug}`} />
               </li>
             ))}
           </ul>

@@ -54,13 +54,19 @@ export interface ProductSpec {
 export interface Product {
   product_id: number;
   category_id: number;
-  brand_id: number;
+  brand_id: number | null;
   name: string;
+  name_ar?: string | null;
+  name_en?: string | null;
   slug: string;
   description?: string | null;
   price: number;
   discount_price?: number | null;
   stock_quantity: number;
+  currency?: string;
+  net_content_value?: number | null;
+  net_content_unit?: string | null;
+  pack_count?: number | null;
   variant_id?: number;
   is_active: boolean;
   created_at: string;
@@ -84,6 +90,9 @@ export interface ProductVariant {
   discount_price?: number | null;
   currency: string;
   stock_quantity: number;
+  net_content_value?: number | null;
+  net_content_unit?: string | null;
+  pack_count?: number | null;
 }
 
 export interface CartItem {

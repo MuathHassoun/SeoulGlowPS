@@ -64,13 +64,13 @@ async function ProductContent({ params }: PageProps) {
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Product',
-    name: product.name,
+    name: product.name_ar || product.name,
     description: product.description,
     image: imageUrls,
     offers: {
       '@type': 'Offer',
       price,
-      priceCurrency: 'USD',
+      priceCurrency: product.currency ?? 'ILS',
       availability:
         (product.stock_quantity ?? 0) > 0
           ? 'https://schema.org/InStock'
