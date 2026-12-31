@@ -81,20 +81,16 @@ async function CategoryContent({ params, searchParams }: PageProps) {
         </h2>
 
         <div className="grid gap-8 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-10">
-          <FilterSidebar brands={facets.brands} bounds={bounds} />
-
+          <FilterSidebar brands={facets.brands} bounds={bounds} custom={facets.custom} />
           <div className="min-w-0">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm text-muted" aria-live="polite">
-                {total === 0 ? 'No products' : `Showing ${start}–${end} of ${total}`}
-              </p>
+              <p className="text-sm text-muted" aria-live="polite">{total === 0 ? 'No products' : `Showing ${start}–${end} of ${total}`}</p>
               <div className="flex items-center gap-3">
-                <MobileFilters brands={facets.brands} bounds={bounds} resultCount={total} />
+                <MobileFilters brands={facets.brands} bounds={bounds} custom={facets.custom} resultCount={total} />
                 <SortSelect />
               </div>
             </div>
-
-            <ActiveFilters basePath={basePath} filters={filters} brands={facets.brands} />
+            <ActiveFilters basePath={basePath} filters={filters} brands={facets.brands} custom={facets.custom} />
 
             {products.length > 0 ? (
               <CategoryProductGrid products={products} />

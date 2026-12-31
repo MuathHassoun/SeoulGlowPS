@@ -5,6 +5,7 @@ import { getStaff } from '@/lib/admin-auth';
 import { canMonitorCatalog } from '@/lib/monitor-permissions';
 import { notify } from '@/lib/notifications';
 import { formatPrice } from '@/lib/format';
+import { productHref } from '@/lib/product-links';
 
 const fail = (error: string, status: number) => NextResponse.json({ error }, { status });
 const money = (n: number) => Math.round(n * 100) / 100;
@@ -114,7 +115,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
           [current.product_id]
         );
         const ids = fans.map((f) => f.user_id);
-        const link = `/product/${product.slug}`;
+        const link = productHref({ product_id: current.product_id, slug: product.slug });
 
         if (priceDropped) {
           await notify(ids, {

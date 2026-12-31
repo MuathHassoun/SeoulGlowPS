@@ -2,6 +2,7 @@
 import { NextResponse } from 'next/server';
 import { query, sql } from '@/lib/db';
 import { getStaff } from '@/lib/admin-auth';
+import { saveProductCatalogFilterValues } from '@/lib/catalog-filter-data';
 import { canMonitorCatalog } from '@/lib/monitor-permissions';
 import { SLUG_RE, fail, money, optId, optStr, optUrl, pgCode, str } from '@/lib/admin-validate';
 
@@ -102,6 +103,7 @@ export async function POST(request: Request) {
         sku, variantName, money(price), discount === null ? null : money(discount), stock, barcode, gtin, fnsku,
         netContentValue, netContentUnit, packCount, wholesalePrice, imageUrl]
     );
+    if (rows[0]?.product_id) await saveProductCatalogFilterValues(Number(rows[0].product_id), body.filterValues);
     return NextResponse.json({ success: true, product: rows[0] }, { status: 201 });
   } catch (error) {
     const code = pgCode(error);

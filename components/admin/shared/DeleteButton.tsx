@@ -9,11 +9,12 @@ interface Props {
   label: string;
   confirmText: string;
   redirectTo: string;
+  onDeleted?: () => void;
   disabled?: boolean;
   disabledReason?: string;
 }
 
-export default function DeleteButton({ url, label, confirmText, redirectTo, disabled, disabledReason }: Props) {
+export default function DeleteButton({ url, label, confirmText, redirectTo, onDeleted, disabled, disabledReason }: Props) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -28,8 +29,11 @@ export default function DeleteButton({ url, label, confirmText, redirectTo, disa
       setError(message);
       return;
     }
-    router.push(redirectTo);
-    router.refresh();
+    if (onDeleted) onDeleted();
+    else {
+      router.push(redirectTo);
+      router.refresh();
+    }
   }
 
   return (

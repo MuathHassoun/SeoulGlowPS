@@ -5,6 +5,8 @@ import DeleteButton from '@/components/admin/shared/DeleteButton';
 import { requireMonitorPage } from '@/lib/admin-auth';
 import { getProductAdmin, listBrandOptions, listCategoryOptions } from '@/lib/admin-data';
 import { getMonitorPermissions } from '@/lib/monitor-permissions';
+import { getPlatformSettings } from '@/lib/platform-settings';
+import { getProductCatalogFilterValues } from '@/lib/catalog-filter-data';
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -14,7 +16,9 @@ export default async function EditMonitorProductPage({ params }: Props) {
   if (!permissions.products_edit && !permissions.products_delete) notFound();
   const id = Number((await params).id);
   if (!Number.isInteger(id) || id <= 0) notFound();
-  const [product, categories, brands] = await Promise.all([getProductAdmin(id, false), listCategoryOptions(), listBrandOptions()]);
+  const [product, categories, brands, settings, filterValues] = await Promise.all([
+    getProductAdmin(id, false), listCategoryOptions(), listBrandOptions(), getPlatformSettings(), getProductCatalogFilterValues(id),
+  ]);
   if (!product) notFound();
 
   return (
@@ -31,6 +35,8 @@ export default async function EditMonitorProductPage({ params }: Props) {
         brands={brands}
         returnTo="/monitor"
         showAdminOnlyData={false}
+        customFilters={settings.filters.custom}
+        initialFilterValues={filterValues}
         initial={{
           ...emptyProduct,
           name: product.name,

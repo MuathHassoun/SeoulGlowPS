@@ -7,6 +7,7 @@ import { useAppDispatch } from '@/store/hooks';
 import { removeFromCart, updateQuantity } from '@/store/slices/cartSlice';
 import { formatPrice } from '@/lib/format';
 import type { CartItem } from '@/types';
+import { productHref } from '@/lib/product-links';
 
 const stepButton =
   'flex h-full w-9 shrink-0 cursor-pointer items-center justify-center bg-primary text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-primary';
@@ -29,7 +30,7 @@ export function CartItemCard({ item }: { item: CartItem }) {
     <li className="grid grid-cols-[88px_1fr] items-center gap-x-4 gap-y-4 rounded-2xl bg-surface p-4 text-text shadow-sm transition hover:shadow-md sm:grid-cols-[112px_1fr_auto_auto] sm:gap-x-6 sm:p-5">
       {/* Image */}
       <Link
-        href={`/product/${item.slug}`}
+        href={productHref(item)}
         className="relative block aspect-square w-full overflow-hidden rounded-xl bg-background sm:size-28"
         tabIndex={-1}
         aria-hidden="true"
@@ -48,7 +49,7 @@ export function CartItemCard({ item }: { item: CartItem }) {
       {/* Info */}
       <div className="flex min-w-0 flex-col items-start gap-1">
         <Link
-          href={`/product/${item.slug}`}
+          href={productHref(item)}
           className="line-clamp-2 text-sm font-semibold leading-snug transition hover:text-muted sm:text-base"
         >
           {item.name}

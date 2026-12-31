@@ -80,6 +80,7 @@ export default function Header() {
     const pathname = usePathname();
     const router = useRouter();
     const dispatch = useAppDispatch();
+    const stickyHeaderRef = useRef<HTMLElement>(null);
 
     // User
     const user = useAppSelector((state) => state.user.userInfo);
@@ -106,6 +107,20 @@ export default function Header() {
     const unread = ownNotifications?.unread ?? 0;
     const preview = ownNotifications?.items ?? [];
     const notificationsLabel = unread > 0 ? `Notifications, ${unread} unread` : 'Notifications';
+
+    useEffect(() => {
+        const header = stickyHeaderRef.current;
+        if (!header) return;
+
+        const root = document.documentElement;
+        const updateHeaderHeight = () => {
+            root.style.setProperty('--store-header-height', `${header.getBoundingClientRect().height}px`);
+        };
+        updateHeaderHeight();
+        const observer = new ResizeObserver(updateHeaderHeight);
+        observer.observe(header);
+        return () => observer.disconnect();
+    }, []);
 
     // Platform settings
     const [headerLinks, setHeaderLinks] = useState<PlatformLink[]>([]);
@@ -264,7 +279,7 @@ export default function Header() {
 
     return (
         <>
-            <header className="brand-header-shadow sticky top-0 z-40 w-full border-b border-divider bg-background/95 text-text backdrop-blur-xl">
+            <header ref={stickyHeaderRef} className="brand-header-shadow sticky top-0 z-80 w-full border-b border-divider bg-background/95 text-text backdrop-blur-xl">
                 {announcement.enabled && announcement.text && (
                     <Link href={announcement.href} className="block bg-primary px-4 py-2 text-center text-xs font-semibold text-white transition hover:bg-primary-hover sm:text-sm">
                         {announcement.text}
@@ -293,11 +308,11 @@ export default function Header() {
                         </ul>
                     </nav>
 
-                    <div className="order-3 w-full xl:order-none xl:mx-auto xl:w-auto xl:min-w-0 xl:flex-1 xl:max-w-2xl *:w-full">
+                    <div className="order-3 w-full xl:order-0 xl:mx-auto xl:w-auto xl:min-w-0 xl:flex-1 xl:max-w-2xl *:w-full">
                         <Search />
                     </div>
 
-                    <div className="order-2 ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5 xl:order-none xl:ml-0 xl:border-l xl:border-divider xl:pl-4">
+                    <div className="order-2 ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5 xl:order-0 xl:ml-0 xl:border-l xl:border-divider xl:pl-4">
                         {/* Notifications */}
                         {signedIn && (
                             <div ref={notificationsMenuRef} className="relative">

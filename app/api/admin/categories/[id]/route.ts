@@ -4,12 +4,39 @@ import { query, sql } from '@/lib/db';
 import { getStaff } from '@/lib/admin-auth';
 import { canMonitorCatalog } from '@/lib/monitor-permissions';
 import { SLUG_RE, fail, optId, optStr, optUrl, pgCode, str } from '@/lib/admin-validate';
+import { getCategoryAdmin, listCategoryOptions } from '@/lib/admin-data';
 
 type Ctx = { params: Promise<{ id: string }> };
 
 async function parseId(ctx: Ctx) {
   const id = Number((await ctx.params).id);
   return Number.isInteger(id) && id > 0 ? id : null;
+}
+
+export async function GET(_request: Request, ctx: Ctx) {
+  if (!sql) return fail('Database is not configured', 500);
+  const staff = await getStaff();
+  if (!staff) return fail('Forbidden', 403);
+  const id = await parseId(ctx);
+  if (!id) return fail('Invalid category ID', 400);
+
+  const canEdit = staff.role === 'admin' || await canMonitorCatalog(staff.user_id, 'categories', 'edit');
+  const canDelete = staff.role === 'admin' || await canMonitorCatalog(staff.user_id, 'categories', 'delete');
+  if (!canEdit && !canDelete) return fail('Forbidden', 403);
+
+  try {
+    const [category, parents] = await Promise.all([getCategoryAdmin(id), listCategoryOptions()]);
+    if (!category) return fail('Category not found', 404);
+    return NextResponse.json({
+      category,
+      parents: parents.filter((parent) => parent.category_id !== id),
+      canEdit,
+      canDelete,
+    });
+  } catch (error) {
+    console.error('Category form load error:', error);
+    return fail('Could not load category details', 500);
+  }
 }
 
 export async function PATCH(request: Request, ctx: Ctx) {

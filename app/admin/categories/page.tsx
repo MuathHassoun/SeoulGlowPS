@@ -1,21 +1,21 @@
 // app/admin/categories/page.tsx
-import Link from 'next/link';
 import { Suspense } from 'react';
-import { Plus } from 'lucide-react';
 import AdminLoading from '@/components/admin/shared/AdminLoading';
 import AdminPager from '@/components/admin/shared/AdminPager';
-import { primaryButtonClass } from '@/components/admin/shared/fields';
+import AdminCategoryWorkspace from '@/components/admin/catalog/AdminCategoryWorkspace';
+import CategoryCrudController, { CategoryRowActions } from '@/components/admin/catalog/CategoryCrudController';
 import { requireAdminPage } from '@/lib/admin-auth';
-import { ADMIN_PAGE_SIZE, listCategoriesAdmin, parseListParams } from '@/lib/admin-data';
+import { ADMIN_PAGE_SIZE, listCategoriesAdmin, listCategoryOptions, parseListParams } from '@/lib/admin-data';
 
 type PageProps = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 async function CategoriesContent({ searchParams }: PageProps) {
   await requireAdminPage();
   const { q, page, offset } = parseListParams(await searchParams);
-  const { rows, total } = await listCategoriesAdmin(q, offset);
+  const [{ rows, total }, parents] = await Promise.all([listCategoriesAdmin(q, offset), listCategoryOptions()]);
 
   return (
+    <AdminCategoryWorkspace>
     <section aria-labelledby="categories-heading" className="rounded-2xl border border-[var(--divider)] bg-surface p-5 shadow-sm">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -23,6 +23,7 @@ async function CategoriesContent({ searchParams }: PageProps) {
           <p className="mt-1 text-sm text-[var(--muted)]">Organise products into categories and subcategories.</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <CategoryCrudController parents={parents} canCreate />
           <form action="/admin/categories" role="search" className="flex gap-2">
             <input
               type="search"
@@ -36,9 +37,6 @@ async function CategoriesContent({ searchParams }: PageProps) {
               Search
             </button>
           </form>
-          <Link href="/admin/categories/new" className={`${primaryButtonClass} flex items-center gap-2`}>
-            <Plus size={16} aria-hidden="true" /> New category
-          </Link>
         </div>
       </div>
 
@@ -72,9 +70,7 @@ async function CategoriesContent({ searchParams }: PageProps) {
                     </span>
                   </td>
                   <td className="px-3 py-3 text-right">
-                    <Link href={`/admin/categories/${c.category_id}`} className="rounded-lg border border-[var(--divider)] px-3 py-1.5 text-sm font-semibold hover:bg-[var(--beige)]">
-                      Edit
-                    </Link>
+                    <CategoryRowActions categoryId={c.category_id} name={c.name} canEdit canDelete />
                   </td>
                 </tr>
               ))
@@ -107,15 +103,14 @@ async function CategoriesContent({ searchParams }: PageProps) {
                 <dd className="mt-0.5">{category.product_count}</dd>
               </div>
             </dl>
-            <div className="mt-3 flex justify-end">
-              <Link href={`/admin/categories/${category.category_id}`} className="rounded-lg border border-divider px-3 py-1.5 text-sm font-semibold hover:bg-beige">Edit</Link>
-            </div>
+            <div className="mt-3 flex justify-end"><CategoryRowActions categoryId={category.category_id} name={category.name} canEdit canDelete /></div>
           </article>
         ))}
       </div>
 
       <AdminPager basePath="/admin/categories" params={{ q }} page={page} total={total} pageSize={ADMIN_PAGE_SIZE} />
     </section>
+    </AdminCategoryWorkspace>
   );
 }
 

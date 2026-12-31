@@ -22,9 +22,11 @@ interface Props {
   parents: { category_id: number; name: string }[];
   initial: CategoryFormValues;
   returnTo?: '/admin' | '/monitor';
+  onSaved?: () => void;
+  onCancel?: () => void;
 }
 
-export default function CategoryForm({ mode, categoryId, parents, initial, returnTo = '/admin' }: Props) {
+export default function CategoryForm({ mode, categoryId, parents, initial, returnTo = '/admin', onSaved, onCancel }: Props) {
   const router = useRouter();
   const [values, setValues] = useState(initial);
   const [slugTouched, setSlugTouched] = useState(mode === 'edit');
@@ -42,6 +44,10 @@ export default function CategoryForm({ mode, categoryId, parents, initial, retur
     const { error: message } = await sendJson(mode === 'create' ? 'POST' : 'PATCH', url, { ...values });
     setSaving(false);
     if (message) return setError(message);
+    if (onSaved) {
+      onSaved();
+      return;
+    }
     router.push(`${returnTo}/categories`);
     router.refresh();
   }
@@ -112,9 +118,11 @@ export default function CategoryForm({ mode, categoryId, parents, initial, retur
         <button type="submit" disabled={saving} className={primaryButtonClass}>
           {saving ? 'Saving...' : mode === 'create' ? 'Create category' : 'Save changes'}
         </button>
-        <Link href={`${returnTo}/categories`} className={secondaryButtonClass}>
-          Cancel
-        </Link>
+        {onCancel ? (
+          <button type="button" onClick={onCancel} className={secondaryButtonClass}>Cancel</button>
+        ) : (
+          <Link href={`${returnTo}/categories`} className={secondaryButtonClass}>Cancel</Link>
+        )}
       </div>
     </form>
   );

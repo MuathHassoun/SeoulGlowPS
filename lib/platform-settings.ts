@@ -21,6 +21,11 @@ export interface FooterColumn {
   links: PlatformLink[];
 }
 
+export interface CatalogCustomFilter {
+  key: string;
+  label: string;
+}
+
 export interface PlatformSettings {
   headerLinks: PlatformLink[];
   brandLogoUrl: string;
@@ -32,7 +37,7 @@ export interface PlatformSettings {
   policySections: ContentSection[];
   footerColumns: FooterColumn[];
   supportOwner: 'monitor' | 'admin';
-  filters: { availability: boolean; brands: boolean; price: boolean; sort: boolean };
+  filters: { availability: boolean; brands: boolean; price: boolean; sort: boolean; custom: CatalogCustomFilter[] };
   announcement: { enabled: boolean; text: string; href: string };
 }
 
@@ -47,7 +52,18 @@ export const DEFAULT_PLATFORM_SETTINGS: PlatformSettings = {
   policySections: [],
   footerColumns: [],
   supportOwner: 'monitor',
-  filters: { availability: true, brands: true, price: true, sort: true },
+  filters: {
+    availability: true,
+    brands: true,
+    price: true,
+    sort: true,
+    custom: [
+      { key: 'skin_type', label: 'Skin type' },
+      { key: 'skin_concern', label: 'Skin concern' },
+      { key: 'product_type', label: 'Product type' },
+      { key: 'ingredients', label: 'Key ingredients' },
+    ],
+  },
   announcement: { enabled: false, text: '', href: '' },
 };
 
@@ -105,6 +121,16 @@ export function normalizePlatformSettings(raw: unknown): PlatformSettings {
   const source = raw && typeof raw === 'object' ? raw as Record<string, unknown> : {};
   const base = DEFAULT_PLATFORM_SETTINGS;
   const filters = source.filters && typeof source.filters === 'object' ? source.filters as Record<string, unknown> : {};
+  const customFilterKeys = new Set<string>();
+  const customFilters = Array.isArray(filters.custom) ? filters.custom.slice(0, 12).flatMap((item) => {
+    if (!item || typeof item !== 'object') return [];
+    const row = item as Record<string, unknown>;
+    const key = typeof row.key === 'string' ? row.key.trim().toLowerCase() : '';
+    const label = typeof row.label === 'string' ? row.label.trim().slice(0, 80) : '';
+    if (!/^[a-z][a-z0-9_]{0,49}$/.test(key) || !label || customFilterKeys.has(key)) return [];
+    customFilterKeys.add(key);
+    return [{ key, label }];
+  }) : base.filters.custom;
   const announcement = source.announcement && typeof source.announcement === 'object' ? source.announcement as Record<string, unknown> : {};
   const text = (key: keyof PlatformSettings, fallback: string, max = 12000) => {
     const value = source[key];
@@ -127,6 +153,7 @@ export function normalizePlatformSettings(raw: unknown): PlatformSettings {
       brands: filters.brands !== false,
       price: filters.price !== false,
       sort: filters.sort !== false,
+      custom: customFilters,
     },
     announcement: {
       enabled: announcement.enabled === true,

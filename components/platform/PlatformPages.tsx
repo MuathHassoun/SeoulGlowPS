@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { LifeBuoy, Star } from 'lucide-react';
 import { useEffect, useState, type SubmitEvent, type ReactNode } from 'react';
 import { useAppSelector } from '@/store/hooks';
+import { useMounted } from '@/store/useWishlist';
 import type { PlatformSettings } from '@/lib/platform-settings';
 
 /* ───────── Types ───────── */
@@ -157,6 +158,8 @@ function TicketCard({ ticket }: { ticket: Ticket }) {
 
 export function SupportPage() {
     const user = useAppSelector((state) => state.user.userInfo);
+    const mounted = useMounted();
+    const signedIn = mounted && !!user;
     const [tickets, setTickets] = useState<Ticket[]>([]);
     const [subject, setSubject] = useState('');
     const [message, setMessage] = useState('');
@@ -164,14 +167,14 @@ export function SupportPage() {
     const [sending, setSending] = useState(false);
 
     useEffect(() => {
-        if (!user) return;
+        if (!signedIn) return;
         fetch('/api/support')
             .then((response) => (response.ok ? response.json() : null))
             .then((data) => {
                 if (data) setTickets(data.tickets ?? []);
             })
             .catch(() => {});
-    }, [user]);
+    }, [signedIn, user?.user_id]);
 
     const submit = async (event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -205,7 +208,7 @@ export function SupportPage() {
                 </ServiceHero>
             </div>
             <section>
-                {user ? (
+                {signedIn ? (
                     <form onSubmit={submit} className={`${cardClass} space-y-4 shadow-sm`}>
                         <label className="block text-sm font-medium">
                             Subject
@@ -227,7 +230,7 @@ export function SupportPage() {
 
             <aside>
                 <h2 className="text-lg font-bold">Your requests</h2>
-                {!user ? (
+                {!signedIn ? (
                     <p className={`${emptyClass} mt-3`}>Sign in to see support updates.</p>
                 ) : tickets.length === 0 ? (
                     <p className={`${emptyClass} mt-3`}>No requests yet.</p>
@@ -280,6 +283,8 @@ function ReviewCard({ review }: { review: PublicReview }) {
 
 export function PlatformRatingPage() {
     const user = useAppSelector((state) => state.user.userInfo);
+    const mounted = useMounted();
+    const signedIn = mounted && !!user;
     const [reviews, setReviews] = useState<PublicReview[]>([]);
     const [average, setAverage] = useState(0);
     const [rating, setRating] = useState(5);
@@ -325,7 +330,7 @@ export function PlatformRatingPage() {
             <div className="mt-8 grid gap-8 md:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)]">
                 <form onSubmit={submit} className={`${cardClass} h-fit shadow-sm md:sticky md:top-28`}>
                     <h2 className="font-bold">Share your experience</h2>
-                    {user ? (
+                    {signedIn ? (
                         <>
                             <StarPicker value={rating} onChange={setRating} />
                             <label className="mt-4 block text-sm font-medium">

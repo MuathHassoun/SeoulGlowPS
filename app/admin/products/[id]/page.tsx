@@ -7,6 +7,8 @@ import ProductForm, { emptyProduct } from '@/components/admin/catalog/ProductFor
 import ProductStaffSummary from '@/components/admin/catalog/ProductStaffSummary';
 import { requireAdminPage } from '@/lib/admin-auth';
 import { getProductAdmin, listBrandOptions, listCategoryOptions } from '@/lib/admin-data';
+import { getPlatformSettings } from '@/lib/platform-settings';
+import { getProductCatalogFilterValues } from '@/lib/catalog-filter-data';
 
 type PageProps = { params: Promise<{ id: string }> };
 
@@ -15,10 +17,12 @@ async function Content({ params }: PageProps) {
   const id = Number((await params).id);
   if (!Number.isInteger(id) || id <= 0) notFound();
 
-  const [product, categories, brands] = await Promise.all([
+  const [product, categories, brands, settings, filterValues] = await Promise.all([
     getProductAdmin(id),
     listCategoryOptions(),
     listBrandOptions(),
+    getPlatformSettings(),
+    getProductCatalogFilterValues(id),
   ]);
   if (!product) notFound();
 
@@ -65,6 +69,8 @@ async function Content({ params }: PageProps) {
             source_page: product.source_page,
             raw_data: product.raw_data,
           } : null}
+          customFilters={settings.filters.custom}
+          initialFilterValues={filterValues}
         />
       </section>
 

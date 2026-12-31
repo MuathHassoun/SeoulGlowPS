@@ -2,6 +2,7 @@
 import { NextResponse } from 'next/server';
 import { query, sql } from '@/lib/db';
 import { getStaff } from '@/lib/admin-auth';
+import { saveProductCatalogFilterValues } from '@/lib/catalog-filter-data';
 import { canMonitorCatalog } from '@/lib/monitor-permissions';
 import { SLUG_RE, fail, optId, optStr, optUrl, pgCode, str } from '@/lib/admin-validate';
 
@@ -95,6 +96,7 @@ export async function PATCH(request: Request, ctx: Ctx) {
       [categoryId, brandId, name, nameAr, nameEn, slug, optStr(body.description), optStr(body.model_number), body.is_active, id]
     );
     if (rows.length === 0) return fail('Product not found', 404);
+    await saveProductCatalogFilterValues(id, body.filterValues);
 
     const primaryVariant = (await query<{
       variant_id: number;

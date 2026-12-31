@@ -3,6 +3,7 @@ import 'server-only';
 import { cache } from 'react';
 import { connection } from 'next/server';
 import { query } from '@/lib/db';
+import { getPlatformSettings } from '@/lib/platform-settings';
 import type { Product, ProductImage, ProductSpec, ProductVariant, Review } from '@/types';
 import { PAGE_SIZE, type CatalogFilters, type SortKey } from '@/lib/catalog-params';
 
@@ -197,7 +198,29 @@ export async function getWishlistProducts(userId: number): Promise<Product[]> {
 export const getProductBySlug = cache(async (slug: string): Promise<Product | null> => {
   await connection();
 
-  const rows = await query<ProductRow>(`${PRODUCT_SELECT} AND p.slug = $1 LIMIT 1`, [slug]);
+  const candidates = new Set<string>();
+  let decoded = slug;
+  for (let i = 0; i < 3; i += 1) {
+    for (const value of [decoded, decoded.normalize('NFC'), decoded.normalize('NFD')]) candidates.add(value);
+    try {
+      const next = decodeURIComponent(decoded);
+      if (next === decoded) break;
+      decoded = next;
+    } catch {
+      break;
+    }
+  }
+
+  const values = [...candidates];
+  const placeholders = values.map((_, i) => `$${i + 1}`).join(', ');
+  const rows = await query<ProductRow>(`${PRODUCT_SELECT} AND p.slug IN (${placeholders}) LIMIT 1`, values);
+  return rows[0] ? mapProduct(rows[0]) : null;
+});
+
+export const getProductById = cache(async (productId: number): Promise<Product | null> => {
+  await connection();
+
+  const rows = await query<ProductRow>(`${PRODUCT_SELECT} AND p.product_id = $1 LIMIT 1`, [productId]);
   return rows[0] ? mapProduct(rows[0]) : null;
 });
 
@@ -233,7 +256,7 @@ export const getProductSpecs = cache(async (productId: number): Promise<ProductS
 
   const rows = await safeQuery<{ spec_key: string; spec_value: string }>(
     `SELECT
-       a.name AS spec_key,
+       COALESCE(NULLIF(a.description, ''), a.name) AS spec_key,
        COALESCE(
          v.value_text,
          CASE WHEN v.value_number IS NOT NULL
@@ -399,6 +422,20 @@ function buildWhere(f: CatalogFilters, params: SqlParam[], conditions: string[])
   if (f.maxPrice !== null) conditions.push(`${EFFECTIVE_PRICE} <= ${push(f.maxPrice)}`);
   if (f.inStock) conditions.push('vr.stock_quantity > 0');
   if (f.onSale) conditions.push('(vr.discount_price IS NOT NULL AND vr.discount_price < vr.price)');
+  for (const [key, values] of Object.entries(f.custom)) {
+    if (!/^[a-z][a-z0-9_]{0,49}$/.test(key) || !values.length) continue;
+    const attribute = push(key);
+    const selected = values.map((value) => push(value.trim().toLowerCase())).join(', ');
+    conditions.push(`EXISTS (
+      SELECT 1 FROM product_attribute_values pav
+      JOIN attributes a ON a.attribute_id = pav.attribute_id AND a.is_filterable = TRUE
+      WHERE pav.product_id = p.product_id AND a.name = ${attribute}
+        AND EXISTS (
+          SELECT 1 FROM unnest(string_to_array(pav.value_text, ',')) AS choice(value)
+          WHERE lower(btrim(choice.value)) IN (${selected})
+        )
+    )`);
+  }
 
   return { params, where: conditions.map((c) => `AND ${c}`).join('\n') };
 }
@@ -442,6 +479,7 @@ export async function getCategoryProducts(
 
 export type CategoryFacets = {
   brands: { brand_id: number; name: string; count: number }[];
+  custom: { key: string; label: string; options: { value: string; count: number }[] }[];
   total: number;
   minPrice: number | null;
   maxPrice: number | null;
@@ -450,7 +488,7 @@ export type CategoryFacets = {
 export const getCategoryFacets = cache(async (categoryId: number): Promise<CategoryFacets> => {
   await connection();
 
-  const [brandRows, boundRows] = await Promise.all([
+  const [brandRows, boundRows, customRows, settings, totalRows] = await Promise.all([
     query<{ brand_id: number; name: string; count: string | number }>(
       `${TREE_CTE}
        SELECT b.brand_id, b.name, COUNT(*) AS count
@@ -474,6 +512,32 @@ export const getCategoryFacets = cache(async (categoryId: number): Promise<Categ
          AND p.category_id IN (SELECT category_id FROM tree)`,
       [categoryId]
     ),
+    query<{ key: string; label: string; value: string; count: string | number }>(
+      `${TREE_CTE}
+       SELECT a.name AS key, COALESCE(NULLIF(a.description, ''), a.name) AS label,
+              btrim(option.value) AS value, COUNT(DISTINCT p.product_id)::int AS count
+       FROM products p
+       JOIN product_attribute_values pav ON pav.product_id = p.product_id
+       JOIN attributes a ON a.attribute_id = pav.attribute_id AND a.is_filterable = TRUE
+       CROSS JOIN LATERAL unnest(string_to_array(pav.value_text, ',')) AS option(value)
+       ${VARIANT_LATERAL}
+       WHERE p.is_active = TRUE AND vr.price IS NOT NULL
+         AND p.category_id IN (SELECT category_id FROM tree)
+         AND btrim(option.value) <> ''
+       GROUP BY a.name, a.description, btrim(option.value)
+       ORDER BY a.name, btrim(option.value)`,
+      [categoryId]
+    ),
+    getPlatformSettings(),
+    query<{ count: string | number }>(
+      `${TREE_CTE}
+       SELECT COUNT(*) AS count
+       FROM products p
+       ${VARIANT_LATERAL}
+       WHERE p.is_active = TRUE AND vr.price IS NOT NULL
+         AND p.category_id IN (SELECT category_id FROM tree)`,
+      [categoryId]
+    ),
   ]);
 
   const brands = brandRows.map((r) => ({
@@ -481,10 +545,12 @@ export const getCategoryFacets = cache(async (categoryId: number): Promise<Categ
     name: r.name,
     count: Number(r.count),
   }));
+  const custom = groupCustomFacets(customRows, new Set(settings.filters.custom.map((filter) => filter.key)));
 
   return {
     brands,
-    total: brands.reduce((sum, b) => sum + b.count, 0),
+    custom,
+    total: Number(totalRows[0]?.count ?? 0),
     minPrice: toNumber(boundRows[0]?.min_price),
     maxPrice: toNumber(boundRows[0]?.max_price),
   };
@@ -520,10 +586,21 @@ export async function getAllProducts(
   return { products: rows.map(mapProduct), total: Number(counts[0]?.count ?? 0) };
 }
 
+function groupCustomFacets(rows: { key: string; label: string; value: string; count: string | number }[], allowedKeys: Set<string>) {
+  const groups = new Map<string, { key: string; label: string; options: { value: string; count: number }[] }>();
+  for (const row of rows) {
+    if (!allowedKeys.has(row.key)) continue;
+    const group = groups.get(row.key) ?? { key: row.key, label: row.label, options: [] };
+    group.options.push({ value: row.value, count: Number(row.count) });
+    groups.set(row.key, group);
+  }
+  return [...groups.values()];
+}
+
 export const getAllFacets = cache(async (): Promise<CategoryFacets> => {
   await connection();
 
-  const [brandRows, boundRows] = await Promise.all([
+  const [brandRows, boundRows, customRows, settings, totalRows] = await Promise.all([
     query<{ brand_id: number; name: string; count: string | number }>(
       `SELECT b.brand_id, b.name, COUNT(*) AS count
        FROM products p
@@ -541,6 +618,25 @@ export const getAllFacets = cache(async (): Promise<CategoryFacets> => {
        WHERE p.is_active = TRUE
          AND vr.price IS NOT NULL`
     ),
+    query<{ key: string; label: string; value: string; count: string | number }>(
+      `SELECT a.name AS key, COALESCE(NULLIF(a.description, ''), a.name) AS label,
+              btrim(option.value) AS value, COUNT(DISTINCT p.product_id)::int AS count
+       FROM products p
+       JOIN product_attribute_values pav ON pav.product_id = p.product_id
+       JOIN attributes a ON a.attribute_id = pav.attribute_id AND a.is_filterable = TRUE
+       CROSS JOIN LATERAL unnest(string_to_array(pav.value_text, ',')) AS option(value)
+       ${VARIANT_LATERAL}
+       WHERE p.is_active = TRUE AND vr.price IS NOT NULL AND btrim(option.value) <> ''
+       GROUP BY a.name, a.description, btrim(option.value)
+       ORDER BY a.name, btrim(option.value)`
+    ),
+    getPlatformSettings(),
+    query<{ count: string | number }>(
+      `SELECT COUNT(*) AS count
+       FROM products p
+       ${VARIANT_LATERAL}
+       WHERE p.is_active = TRUE AND vr.price IS NOT NULL`
+    ),
   ]);
 
   const brands = brandRows.map((r) => ({
@@ -548,10 +644,12 @@ export const getAllFacets = cache(async (): Promise<CategoryFacets> => {
     name: r.name,
     count: Number(r.count),
   }));
+  const custom = groupCustomFacets(customRows, new Set(settings.filters.custom.map((filter) => filter.key)));
 
   return {
     brands,
-    total: brands.reduce((sum, b) => sum + b.count, 0),
+    custom,
+    total: Number(totalRows[0]?.count ?? 0),
     minPrice: toNumber(boundRows[0]?.min_price),
     maxPrice: toNumber(boundRows[0]?.max_price),
   };

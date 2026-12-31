@@ -8,6 +8,7 @@ import type { Product } from '@/types';
 import { useToggleWishlist, useWishlisted } from '@/store/useWishlist';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { removeFromCart, updateQuantity } from '@/store/slices/cartSlice';
+import { productHref } from '@/lib/product-links';
 
 const COUNTER_MS = 3000;
 
@@ -83,7 +84,7 @@ export default function ProductCard({ product, onAddToCart, onToggleWishlist }: 
   return (
     <article className="group flex h-full w-full flex-col rounded-2xl border border-divider bg-surface p-1.5 text-text transition duration-300 hover:shadow-lg">
       <div className="relative">
-        <Link href={`/product/${product.slug}`} className="block">
+        <Link href={productHref(product)} className="block">
           <div className="relative aspect-square overflow-hidden rounded-xl bg-linear-to-br from-[#fff8f6] via-background to-[#f7e9e9]">
             {product.image_url ? (
               <Image
@@ -154,7 +155,7 @@ export default function ProductCard({ product, onAddToCart, onToggleWishlist }: 
           )}
         </div>
 
-        <Link href={`/product/${product.slug}`} className="mt-1 block">
+        <Link href={productHref(product)} className="mt-1 block">
           <h3 className="line-clamp-2 min-h-10 text-sm font-semibold leading-5 transition group-hover:text-primary" dir="auto">
             {displayName}
           </h3>

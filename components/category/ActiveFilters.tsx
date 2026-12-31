@@ -7,6 +7,7 @@ interface Props {
   basePath: string;
   filters: CatalogFilters;
   brands: { brand_id: number; name: string }[];
+  custom: { key: string; label: string; options: { value: string }[] }[];
 }
 
 const money = new Intl.NumberFormat('en-US', {
@@ -21,7 +22,7 @@ function priceLabel(min: number | null, max: number | null) {
   return `Up to ${money.format(max as number)}`;
 }
 
-export default function ActiveFilters({ basePath, filters, brands }: Props) {
+export default function ActiveFilters({ basePath, filters, brands, custom }: Props) {
   const chips: { key: string; label: string; href: string }[] = [];
 
   for (const id of filters.brands) {
@@ -46,6 +47,20 @@ export default function ActiveFilters({ basePath, filters, brands }: Props) {
   }
   if (filters.onSale) {
     chips.push({ key: 'sale', label: 'On sale', href: hrefWith(basePath, filters, { onSale: false }) });
+  }
+  for (const [key, values] of Object.entries(filters.custom)) {
+    const facet = custom.find((item) => item.key === key);
+    if (!facet) continue;
+    for (const value of values) {
+      const next = { ...filters.custom };
+      next[key] = values.filter((item) => item !== value);
+      if (!next[key].length) delete next[key];
+      chips.push({
+        key: `filter-${key}-${value}`,
+        label: `${facet.label}: ${value}`,
+        href: hrefWith(basePath, filters, { custom: next }),
+      });
+    }
   }
   if (chips.length === 0) return null;
 

@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { CheckboxField, Field, FormError, inputClass, primaryButtonClass, secondaryButtonClass, slugify } from '@/components/admin/shared/fields';
 import ImageUrlField from '@/components/admin/shared/ImageUrlField';
 import { sendJson } from '@/components/admin/shared/patch';
+import type { CatalogCustomFilter } from '@/lib/platform-settings';
 
 export interface ProductFormValues {
   name: string;
@@ -73,9 +74,11 @@ interface Props {
   returnTo?: '/admin' | '/monitor';
   catalogSource?: CatalogSourceDetails | null;
   showAdminOnlyData?: boolean;
+  customFilters?: CatalogCustomFilter[];
+  initialFilterValues?: Record<string, string>;
 }
 
-export default function ProductForm({ mode, productId, initial, categories, brands, returnTo = '/admin', catalogSource, showAdminOnlyData = true }: Props) {
+export default function ProductForm({ mode, productId, initial, categories, brands, returnTo = '/admin', catalogSource, showAdminOnlyData = true, customFilters = [], initialFilterValues = {} }: Props) {
   const router = useRouter();
   const [values, setValues] = useState<ProductFormValues>({
     ...initial,
@@ -84,6 +87,7 @@ export default function ProductForm({ mode, productId, initial, categories, bran
   const [slugTouched, setSlugTouched] = useState(mode === 'edit');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [filterValues, setFilterValues] = useState(initialFilterValues);
 
   const set = <K extends keyof ProductFormValues>(key: K, value: ProductFormValues[K]) =>
     setValues((v) => ({ ...v, [key]: value }));
@@ -93,7 +97,7 @@ export default function ProductForm({ mode, productId, initial, categories, bran
     setError('');
     setSaving(true);
     const url = mode === 'create' ? '/api/admin/products' : `/api/admin/products/${productId}`;
-    const payload: Record<string, unknown> = { ...values };
+    const payload: Record<string, unknown> = { ...values, filterValues };
     if (!showAdminOnlyData) delete payload.wholesale_price;
     const { error: message } = await sendJson(mode === 'create' ? 'POST' : 'PATCH', url, payload);
     setSaving(false);
@@ -152,6 +156,27 @@ export default function ProductForm({ mode, productId, initial, categories, bran
 
         <ImageUrlField id="prod-image" label="Main product image" value={values.image_url} onChange={(value) => set('image_url', value)} />
       </section>
+
+      {customFilters.length > 0 && <section className="space-y-4 rounded-2xl border border-divider bg-background/60 p-4 sm:p-5">
+        <div>
+          <h3 className="font-bold text-text">Product filters</h3>
+          <p className="mt-1 text-xs text-muted">Add comma-separated values. These details power the customer filters and are also shown in product details.</p>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {customFilters.map((filter) => (
+            <Field key={filter.key} label={filter.label} htmlFor={`product-filter-${filter.key}`}>
+              <input
+                id={`product-filter-${filter.key}`}
+                maxLength={2000}
+                placeholder="For example: dry, sensitive"
+                value={filterValues[filter.key] ?? ''}
+                onChange={(event) => setFilterValues((current) => ({ ...current, [filter.key]: event.target.value }))}
+                className={inputClass}
+              />
+            </Field>
+          ))}
+        </div>
+      </section>}
 
       <section className="space-y-4 rounded-2xl border border-divider bg-background/60 p-4 sm:p-5">
         <div>

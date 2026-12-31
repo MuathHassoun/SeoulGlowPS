@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Bell, Eye, Heart, Package, Settings, ShieldCheck, UserRound, type LucideIcon } from 'lucide-react';
 import { useAppSelector } from '@/store/hooks';
+import { useMounted } from '@/store/useWishlist';
 
 const links: { href: string; label: string; Icon: LucideIcon }[] = [
   { href: '/profile', label: 'Profile', Icon: UserRound },
@@ -17,10 +18,11 @@ const accountPaths = ['/profile', '/settings', '/orders', '/wishlist', '/notific
 
 export default function AccountMobileNav() {
   const pathname = usePathname();
+  const mounted = useMounted();
   const user = useAppSelector((state) => state.user.userInfo);
   const inAccountArea = accountPaths.some((path) => pathname === path || pathname.startsWith(`${path}/`));
 
-  if (!user || !inAccountArea) return null;
+  if (!mounted || !user || !inAccountArea) return null;
 
   const workspaceLink = user.role === 'admin'
     ? { href: '/admin', label: 'Admin', Icon: ShieldCheck }

@@ -6,6 +6,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight, Flower2, Pause, Play, ShieldCheck, Sparkles, Star } from 'lucide-react';
 import type { Product } from '@/types';
+import { productHref } from '@/lib/product-links';
 
 interface Props {
   products: Product[];
@@ -125,7 +126,7 @@ export default function Advertising({ products }: Props) {
                       </p>
                     )}
                     <Link
-                      href={`/product/${product.slug}`}
+                      href={productHref(product)}
                       className={`brand-cta-shadow inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-6 text-sm font-semibold text-white transition-colors hover:bg-primary-hover ${focusClass}`}
                     >
                       {inStock ? 'Shop now' : 'View product'}

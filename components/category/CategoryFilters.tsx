@@ -25,9 +25,16 @@ export interface PriceBounds {
   max: number;
 }
 
+export interface CustomFacet {
+  key: string;
+  label: string;
+  options: { value: string; count: number }[];
+}
+
 interface PanelProps {
   brands: BrandFacet[];
   bounds: PriceBounds | null;
+  custom: CustomFacet[];
 }
 
 const defaultVisibleFilters = { availability: true, brands: true, price: true, sort: true };
@@ -101,7 +108,7 @@ function PriceInput({
   return (
     <div className="relative min-w-0 flex-1">
       <span aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-dusty-rose">
-        $
+        ₪
       </span>
       <input
         name={name}
@@ -118,7 +125,7 @@ function PriceInput({
   );
 }
 
-function FilterPanel({ brands, bounds, showTitle = true }: PanelProps & { showTitle?: boolean }) {
+function FilterPanel({ brands, bounds, custom, showTitle = true }: PanelProps & { showTitle?: boolean }) {
   const { filters, apply, pending } = useCatalogFilters();
   const [visible, setVisible] = useState(defaultVisibleFilters);
   useEffect(() => {
@@ -134,6 +141,15 @@ function FilterPanel({ brands, bounds, showTitle = true }: PanelProps & { showTi
         ? filters.brands.filter((b) => b !== id)
         : [...filters.brands, id],
     });
+
+  const toggleCustom = (key: string, value: string) => {
+    const values = filters.custom[key] ?? [];
+    const nextValues = values.includes(value) ? values.filter((item) => item !== value) : [...values, value];
+    const nextCustom = { ...filters.custom };
+    if (nextValues.length) nextCustom[key] = nextValues;
+    else delete nextCustom[key];
+    apply({ custom: nextCustom });
+  };
 
   const onPrice = (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -194,6 +210,24 @@ function FilterPanel({ brands, bounds, showTitle = true }: PanelProps & { showTi
         </fieldset>
       )}
 
+      {custom.map((filter) => (
+        <fieldset key={filter.key} className="py-4">
+          <legend className="mb-2 p-0 text-sm font-semibold">{filter.label}</legend>
+          <div className="flex max-h-52 flex-col overflow-y-auto pr-1">
+            {filter.options.map((option) => (
+              <CheckRow
+                key={option.value}
+                checked={(filters.custom[filter.key] ?? []).includes(option.value)}
+                onChange={() => toggleCustom(filter.key, option.value)}
+                count={option.count}
+              >
+                {option.value}
+              </CheckRow>
+            ))}
+          </div>
+        </fieldset>
+      ))}
+
       {visible.price && <form
         key={`${filters.minPrice ?? ''}-${filters.maxPrice ?? ''}`}
         onSubmit={onPrice}
@@ -232,7 +266,7 @@ export function FilterSidebar(props: PanelProps) {
   return (
     <aside
       aria-label="Filters"
-      className="hidden lg:sticky lg:top-6 lg:block lg:max-h-[calc(100svh-3rem)] lg:self-start lg:overflow-y-auto lg:rounded-2xl lg:border lg:border-divider lg:p-5"
+      className="hidden max-h-[calc(100svh_-_var(--store-header-height,6rem)_-_2rem)] self-start overflow-y-auto rounded-2xl border border-divider bg-surface p-5 lg:sticky lg:top-[calc(var(--store-header-height,6rem)_+_1rem)] lg:block"
     >
       <FilterPanel {...props} />
     </aside>

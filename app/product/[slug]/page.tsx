@@ -7,8 +7,10 @@ import ProductDetails from '@/components/product/ProductDetails';
 import ProductPageSkeleton from '@/components/product/ProductPageSkeleton';
 import ReviewList from '@/components/product/ReviewList';
 import ReviewsSkeleton from '@/components/product/ReviewsSkeleton';
+import ProductReviewForm from '@/components/product/ProductReviewForm';
 import {
   getProductBySlug,
+  getProductById,
   getProductImages,
   getProductReviews,
   getProductSpecs,
@@ -16,11 +18,24 @@ import {
   getRelatedProducts,
 } from '@/lib/products';
 
-type PageProps = { params: Promise<{ slug: string }> };
+type PageProps = {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ pid?: string | string[] }>;
+};
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { slug } = await params;
-  const product = await getProductBySlug(slug);
+async function findRequestedProduct(props: PageProps) {
+  const [{ slug }, query] = await Promise.all([props.params, props.searchParams]);
+  const bySlug = await getProductBySlug(slug);
+  if (bySlug) return bySlug;
+
+  const rawId = Array.isArray(query.pid) ? query.pid[0] : query.pid;
+  const productId = Number(rawId);
+  if (!Number.isInteger(productId) || productId <= 0) return null;
+  return getProductById(productId);
+}
+
+export async function generateMetadata(props: PageProps): Promise<Metadata> {
+  const product = await findRequestedProduct(props);
   if (!product) return { title: 'Product not found | SeoulGlow', robots: { index: false } };
 
   const images = await getProductImages(product.product_id);
@@ -30,7 +45,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title: `${product.name} | SeoulGlow`,
     description,
-    alternates: { canonical: `/product/${slug}` },
+    alternates: { canonical: `/product/${encodeURIComponent(product.slug)}` },
     openGraph: {
       title: product.name,
       description,
@@ -42,12 +57,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 async function Reviews({ productId }: { productId: number }) {
   const reviews = await getProductReviews(productId);
-  return <ReviewList reviews={reviews} />;
+  return (
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:items-start lg:gap-10">
+      <ProductReviewForm productId={productId} />
+      <ReviewList reviews={reviews} />
+    </div>
+  );
 }
 
-async function ProductContent({ params }: PageProps) {
-  const { slug } = await params;
-  const product = await getProductBySlug(slug);
+async function ProductContent(props: PageProps) {
+  const product = await findRequestedProduct(props);
   if (!product) notFound();
 
   const [images, specs, variants] = await Promise.all([
@@ -100,9 +119,8 @@ async function ProductContent({ params }: PageProps) {
   );
 }
 
-async function RelatedProducts({ params }: PageProps) {
-  const { slug } = await params;
-  const product = await getProductBySlug(slug);
+async function RelatedProducts(props: PageProps) {
+  const product = await findRequestedProduct(props);
   if (!product) return null;
 
   const related = await getRelatedProducts(product.category_id, product.product_id, 8);
@@ -143,17 +161,17 @@ function RelatedFallback() {
   );
 }
 
-export default function ProductPage({ params }: PageProps) {
+export default function ProductPage({ params, searchParams }: PageProps) {
   return (
     <div className="pb-24 lg:pb-0">
       <div className="mx-auto w-full max-w-375 px-4 py-6 sm:px-15 lg:py-10 xl:px-0">
         <Suspense fallback={<ProductPageSkeleton />}>
-          <ProductContent params={params} />
+          <ProductContent params={params} searchParams={searchParams} />
         </Suspense>
       </div>
 
       <Suspense fallback={<RelatedFallback />}>
-        <RelatedProducts params={params} />
+        <RelatedProducts params={params} searchParams={searchParams} />
       </Suspense>
     </div>
   );

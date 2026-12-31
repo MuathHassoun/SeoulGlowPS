@@ -16,7 +16,7 @@ export default function ReviewList({ reviews }: { reviews: Review[] }) {
   }));
 
   return (
-    <div className="grid gap-8 md:grid-cols-[240px_minmax(0,1fr)] md:gap-12">
+    <div className="grid min-w-0 gap-8">
       {/* Summary */}
       <div className="flex flex-col gap-3">
         <div className="flex items-end gap-3">

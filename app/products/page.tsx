@@ -44,7 +44,7 @@ async function ProductsContent({ searchParams }: PageProps) {
 
   return (
     <>
-      <header className="rounded-2xl bg-background px-5 py-6 sm:px-8 sm:py-8">
+      <header className="overflow-hidden rounded-3xl border border-divider bg-linear-to-br from-rose-blush/45 via-background to-surface px-5 py-6 shadow-sm sm:px-8 sm:py-8">
         <nav aria-label="Breadcrumb">
           <ol className="flex items-center gap-2 text-sm text-muted">
             <li>
@@ -61,22 +61,27 @@ async function ProductsContent({ searchParams }: PageProps) {
           </ol>
         </nav>
 
-        <h1 className="mt-4 text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
-          All products
-        </h1>
-        <span aria-hidden className="mt-3 block h-1 w-12 rounded-full bg-primary" />
-        <p className="mt-3 text-sm text-muted">
-          {facets.total} {facets.total === 1 ? 'product' : 'products'}
-        </p>
+        <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1 className="font-display text-balance text-3xl font-bold tracking-tight sm:text-4xl">
+              All products
+            </h1>
+            <span aria-hidden className="mt-3 block h-1 w-12 rounded-full bg-primary" />
+          </div>
+          <p className="w-fit rounded-full border border-divider bg-surface/80 px-4 py-2 text-sm font-medium text-muted">
+            <span className="tabular-nums text-text">{facets.total}</span>{' '}
+            {facets.total === 1 ? 'product' : 'products'}
+          </p>
+        </div>
 
         {categories.length > 0 && (
-          <nav aria-label="Shop by category" className="mt-6">
-            <ul className="flex flex-wrap gap-2">
+          <nav aria-label="Shop by category" className="mt-7 border-t border-divider/80 pt-5">
+            <ul className="flex snap-x snap-mandatory gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:overflow-visible">
               {categories.map((c) => (
-                <li key={c.slug}>
+                <li key={c.slug} className="shrink-0 snap-start">
                   <Link
                     href={`/category/${c.slug}`}
-                    className={`inline-flex h-10 items-center rounded-full bg-surface px-4 text-sm font-medium shadow-sm transition hover:bg-primary ${linkFocus}`}
+                    className={`inline-flex h-10 items-center rounded-full border border-divider/80 bg-surface px-4 text-sm font-medium text-text shadow-sm transition duration-200 hover:border-primary hover:bg-primary hover:text-white ${linkFocus}`}
                   >
                     {c.name}
                   </Link>
@@ -93,20 +98,16 @@ async function ProductsContent({ searchParams }: PageProps) {
         </h2>
 
         <div className="grid gap-8 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-10">
-          <FilterSidebar brands={facets.brands} bounds={bounds} />
-
+          <FilterSidebar brands={facets.brands} bounds={bounds} custom={facets.custom} />
           <div className="min-w-0">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm text-muted" aria-live="polite">
-                {total === 0 ? 'No products' : `Showing ${start}–${end} of ${total}`}
-              </p>
+              <p className="text-sm text-muted" aria-live="polite">{total === 0 ? 'No products' : `Showing ${start}–${end} of ${total}`}</p>
               <div className="flex items-center gap-3">
-                <MobileFilters brands={facets.brands} bounds={bounds} resultCount={total} />
+                <MobileFilters brands={facets.brands} bounds={bounds} custom={facets.custom} resultCount={total} />
                 <SortSelect />
               </div>
             </div>
-
-            <ActiveFilters basePath={BASE_PATH} filters={filters} brands={facets.brands} />
+            <ActiveFilters basePath={BASE_PATH} filters={filters} brands={facets.brands} custom={facets.custom} />
 
             {products.length > 0 ? (
               <CategoryProductGrid products={products} />

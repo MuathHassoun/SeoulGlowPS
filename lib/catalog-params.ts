@@ -20,6 +20,7 @@ export interface CatalogFilters {
   onSale: boolean;
   sort: SortKey;
   page: number;
+  custom: Record<string, string[]>;
 }
 
 type RawParams = Record<string, string | string[] | undefined>;
@@ -62,6 +63,16 @@ export function parseFilters(raw: RawParams): CatalogFilters {
     onSale: first(raw.sale) === '1',
     sort,
     page,
+    custom: Object.fromEntries(
+      Object.entries(raw)
+        .filter(([key]) => /^f_[a-z][a-z0-9_]{0,49}$/.test(key))
+        .slice(0, 12)
+        .map(([key, value]) => [
+          key.slice(2),
+          Array.from(new Set((first(value) ?? '').split(',').map((part) => part.trim().slice(0, 100)).filter(Boolean))).slice(0, 20),
+        ])
+        .filter(([, values]) => (values as string[]).length > 0)
+    ),
   };
 }
 
@@ -74,6 +85,9 @@ export function toSearchParams(f: CatalogFilters): URLSearchParams {
   if (f.onSale) p.set('sale', '1');
   if (f.sort !== DEFAULT_SORT) p.set('sort', f.sort);
   if (f.page > 1) p.set('page', String(f.page));
+  for (const [key, values] of Object.entries(f.custom)) {
+    if (values.length) p.set(`f_${key}`, values.join(','));
+  }
   return p;
 }
 
@@ -87,14 +101,16 @@ export function activeFilterCount(f: CatalogFilters): number {
     f.brands.length +
     (f.minPrice !== null || f.maxPrice !== null ? 1 : 0) +
     (f.inStock ? 1 : 0) +
-    (f.onSale ? 1 : 0)
+    (f.onSale ? 1 : 0) +
+    Object.values(f.custom).reduce((sum, values) => sum + values.length, 0)
   );
 }
 
-export const CLEARED: Pick<CatalogFilters, 'brands' | 'minPrice' | 'maxPrice' | 'inStock' | 'onSale'> = {
+export const CLEARED: Pick<CatalogFilters, 'brands' | 'minPrice' | 'maxPrice' | 'inStock' | 'onSale' | 'custom'> = {
   brands: [],
   minPrice: null,
   maxPrice: null,
   inStock: false,
   onSale: false,
+  custom: {},
 };
