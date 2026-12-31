@@ -5,6 +5,9 @@ export const MONITOR_PERMISSION_KEYS = [
   'categories_create',
   'categories_edit',
   'categories_delete',
+  'ads_create',
+  'ads_edit',
+  'ads_delete',
 ] as const;
 
 export type MonitorPermissionKey = (typeof MONITOR_PERMISSION_KEYS)[number];
@@ -18,6 +21,9 @@ export const MONITOR_PERMISSION_LABELS: Record<MonitorPermissionKey, string> = {
   categories_create: 'Add categories',
   categories_edit: 'Edit categories',
   categories_delete: 'Delete categories',
+  ads_create: 'Add advertisements',
+  ads_edit: 'Edit advertisements',
+  ads_delete: 'Delete advertisements',
 };
 
 export const EMPTY_MONITOR_PERMISSIONS: MonitorPermissions = {
@@ -27,4 +33,7 @@ export const EMPTY_MONITOR_PERMISSIONS: MonitorPermissions = {
   categories_create: false,
   categories_edit: false,
   categories_delete: false,
+  ads_create: false,
+  ads_edit: false,
+  ads_delete: false,
 };

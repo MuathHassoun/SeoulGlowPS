@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getAdmin } from '@/lib/admin-auth';
+import { canAccessAdvertisements } from '@/lib/advertisement-access';
 import { query, sql } from '@/lib/db';
 
 type Context = { params: Promise<{ id: string }> };
@@ -8,7 +8,7 @@ const localPath = (value: unknown) => typeof value === 'string' && value.startsW
 const validDate = (value: unknown) => value === '' || value === null || value === undefined ? null : typeof value === 'string' && !Number.isNaN(Date.parse(value)) ? new Date(value).toISOString() : undefined;
 
 export async function PATCH(request: Request, context: Context) {
-  if (!(await getAdmin())) return fail('Forbidden', 403);
+  if (!(await canAccessAdvertisements('edit'))) return fail('Forbidden', 403);
   if (!sql) return fail('Database is not configured', 500);
   const adId = Number((await context.params).id);
   if (!Number.isInteger(adId) || adId <= 0) return fail('Invalid ad ID', 400);
@@ -55,7 +55,7 @@ export async function PATCH(request: Request, context: Context) {
 }
 
 export async function DELETE(_request: Request, context: Context) {
-  if (!(await getAdmin())) return fail('Forbidden', 403);
+  if (!(await canAccessAdvertisements('delete'))) return fail('Forbidden', 403);
   if (!sql) return fail('Database is not configured', 500);
   const adId = Number((await context.params).id);
   if (!Number.isInteger(adId) || adId <= 0) return fail('Invalid ad ID', 400);

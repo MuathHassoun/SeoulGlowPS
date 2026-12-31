@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import {
-  MONITOR_PERMISSION_KEYS,
   MONITOR_PERMISSION_LABELS,
   type MonitorPermissionKey,
   type MonitorPermissions,
@@ -17,9 +16,10 @@ type Monitor = {
 
 type Settings = { defaults: MonitorPermissions; monitors: Monitor[] };
 const groups = [
-  { title: 'Products', keys: MONITOR_PERMISSION_KEYS.slice(0, 3) },
-  { title: 'Categories', keys: MONITOR_PERMISSION_KEYS.slice(3) },
-];
+  { title: 'Products', keys: ['products_create', 'products_edit', 'products_delete'] },
+  { title: 'Categories', keys: ['categories_create', 'categories_edit', 'categories_delete'] },
+  { title: 'Advertisements', keys: ['ads_create', 'ads_edit', 'ads_delete'] },
+] satisfies { title: string; keys: MonitorPermissionKey[] }[];
 
 export default function MonitorPermissionsManager() {
   const [settings, setSettings] = useState<Settings | null>(null);

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import {
-    ClipboardList, Ellipsis, Eye, FolderTree, LayoutDashboard, MessageCircle, Package, ShoppingBag, type LucideIcon,
+    ClipboardList, Ellipsis, Eye, FolderTree, LayoutDashboard, Megaphone, MessageCircle, Package, ShoppingBag, type LucideIcon,
 } from 'lucide-react';
 
 /* ───────── Data ───────── */
@@ -14,16 +14,17 @@ const links: NavLink[] = [
     { href: '/monitor', label: 'Overview', mobileLabel: 'Home', Icon: LayoutDashboard, exact: true },
     { href: '/monitor/products', label: 'Products', mobileLabel: 'Products', Icon: Package },
     { href: '/monitor/categories', label: 'Categories', mobileLabel: 'Catalog', Icon: FolderTree },
+    { href: '/monitor/ads', label: 'Advertisements', mobileLabel: 'Ads', Icon: Megaphone },
     { href: '/monitor/orders', label: 'Orders', mobileLabel: 'Orders', Icon: ShoppingBag },
     { href: '/monitor/reports', label: 'My reports', mobileLabel: 'Reports', Icon: ClipboardList },
     { href: '/monitor/support', label: 'Support inbox', mobileLabel: 'Support', Icon: MessageCircle },
 ];
 const groups: { label: string; links: NavLink[] }[] = [
     { label: 'Overview', links: [links[0]] },
-    { label: 'Store management', links: [links[1], links[2], links[3]] },
-    { label: 'Operations', links: [links[4], links[5]] },
+    { label: 'Store management', links: [links[1], links[2], links[3], links[4]] },
+    { label: 'Operations', links: [links[5], links[6]] },
 ];
-const mobilePrimary = [links[0], links[1], links[2], links[4]];
+const mobilePrimary = [links[0], links[1], links[2], links[5]];
 const mobileMore = links.filter((link) => !mobilePrimary.some((primary) => primary.href === link.href));
 
 /* ───────── Styles ───────── */

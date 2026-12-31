@@ -11,7 +11,7 @@ export default async function MonitorPermissionsPage() {
     <section aria-labelledby="monitor-permissions-heading" className="space-y-5">
       <header>
         <h1 id="monitor-permissions-heading" className="text-2xl font-bold">Monitor permissions</h1>
-        <p className="mt-1 text-sm text-muted">Control who can add, edit, and delete products and categories.</p>
+        <p className="mt-1 text-sm text-muted">Control who can add, edit, and delete products, categories, and advertisements.</p>
       </header>
       <MonitorPermissionsManager />
     </section>

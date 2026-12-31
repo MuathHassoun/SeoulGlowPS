@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getAdmin } from '@/lib/admin-auth';
+import { canAccessAdvertisements } from '@/lib/advertisement-access';
 import { query, sql } from '@/lib/db';
 import type { AdCampaign } from '@/lib/ads';
 
@@ -49,7 +49,7 @@ function normalize(body: Record<string, unknown>) {
 }
 
 export async function GET() {
-  if (!(await getAdmin())) return fail('Forbidden', 403);
+  if (!(await canAccessAdvertisements())) return fail('Forbidden', 403);
   if (!sql) return fail('Database is not configured', 500);
   const ads = await query<AdCampaign>(
     `SELECT ad_id::int AS ad_id, title, subtitle, body, offer_type, image_url, image_alt, link_url,
@@ -61,7 +61,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  if (!(await getAdmin())) return fail('Forbidden', 403);
+  if (!(await canAccessAdvertisements('create'))) return fail('Forbidden', 403);
   if (!sql) return fail('Database is not configured', 500);
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== 'object' || Array.isArray(body)) return fail('Invalid ad data', 400);

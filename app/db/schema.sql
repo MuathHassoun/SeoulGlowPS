@@ -467,6 +467,9 @@ CREATE TABLE IF NOT EXISTS monitor_permission_defaults (
     categories_create BOOLEAN NOT NULL DEFAULT FALSE,
     categories_edit BOOLEAN NOT NULL DEFAULT FALSE,
     categories_delete BOOLEAN NOT NULL DEFAULT FALSE,
+    ads_create BOOLEAN NOT NULL DEFAULT FALSE,
+    ads_edit BOOLEAN NOT NULL DEFAULT FALSE,
+    ads_delete BOOLEAN NOT NULL DEFAULT FALSE,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -482,5 +485,8 @@ CREATE TABLE IF NOT EXISTS monitor_permission_overrides (
     categories_create BOOLEAN,
     categories_edit BOOLEAN,
     categories_delete BOOLEAN,
+    ads_create BOOLEAN,
+    ads_edit BOOLEAN,
+    ads_delete BOOLEAN,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

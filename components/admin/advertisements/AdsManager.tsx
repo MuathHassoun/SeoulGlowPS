@@ -25,6 +25,12 @@ type Ad = {
 
 type Draft = Omit<Ad, 'ad_id' | 'offer_type' | 'placement'> & { offer_type: Ad['offer_type'] | ''; placement: Ad['placement'] | '' };
 type Message = { text: string; error?: boolean };
+type AdsManagerProps = {
+  canCreate?: boolean;
+  canEdit?: boolean;
+  canDelete?: boolean;
+  description?: string;
+};
 
 const blank: Draft = { title: '', subtitle: '', body: '', offer_type: '', image_url: '', image_alt: '', link_url: '', price_before: null, price_after: null, currency: '', placement: '', starts_at: null, ends_at: null, is_active: false, display_order: 0 };
 
@@ -71,7 +77,12 @@ function Status({ message }: { message: Message }) {
   );
 }
 
-export default function AdsManager() {
+export default function AdsManager({
+  canCreate = true,
+  canEdit = true,
+  canDelete = true,
+  description = 'Create and schedule image campaigns for the home page.',
+}: AdsManagerProps) {
   const [ads, setAds] = useState<Ad[]>([]);
   const [draft, setDraft] = useState<Draft>(blank);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -99,6 +110,10 @@ export default function AdsManager() {
     formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     formRef.current?.querySelector('input')?.focus({ preventScroll: true });
   };
+
+  useEffect(() => {
+    if (!canCreate && editingId !== null) showForm();
+  }, [canCreate, editingId]);
 
   const reset = () => {
     setEditingId(null);
@@ -148,8 +163,16 @@ export default function AdsManager() {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Could not save ad');
-      reset();
-      setFormMessage({ text: editingId ? 'Ad updated.' : 'Ad created.' });
+      const updated = editingId !== null;
+      if (canCreate) {
+        reset();
+        setFormMessage({ text: updated ? 'Ad updated.' : 'Ad created.' });
+      } else {
+        setEditingId(null);
+        setDraft(blank);
+        setFormMessage({ text: '' });
+        setListMessage({ text: 'Ad updated.' });
+      }
       await load();
     } catch (error) {
       setFormMessage({ text: errorText(error, 'Could not save ad'), error: true });
@@ -178,14 +201,16 @@ export default function AdsManager() {
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="text-2xl font-bold">Advertisements</h2>
-          <p className="mt-1 max-w-xl text-sm text-muted">Create and schedule image campaigns for the home page.</p>
+          <p className="mt-1 max-w-xl text-sm text-muted">{description}</p>
         </div>
-        <button type="button" onClick={beginCreate} className={`${primary} shrink-0`}>
-          <Plus size={16} aria-hidden="true" /> New ad
-        </button>
+        {canCreate && (
+          <button type="button" onClick={beginCreate} className={`${primary} shrink-0`}>
+            <Plus size={16} aria-hidden="true" /> New ad
+          </button>
+        )}
       </header>
 
-      <form ref={formRef} onSubmit={save} className="scroll-mt-[calc(var(--store-header-height,6rem)+1rem)] space-y-5 rounded-2xl border border-divider bg-surface p-4 shadow-sm sm:p-6">
+      {(canCreate || editingId !== null) && <form ref={formRef} onSubmit={save} className="scroll-mt-[calc(var(--store-header-height,6rem)+1rem)] space-y-5 rounded-2xl border border-divider bg-surface p-4 shadow-sm sm:p-6">
         <h3 className="text-lg font-bold">{editingId ? 'Edit advertisement' : 'Create advertisement'}</h3>
 
         <Group title="Content">
@@ -247,7 +272,7 @@ export default function AdsManager() {
             </button>
           </div>
         </div>
-      </form>
+      </form>}
 
       <section className="space-y-3">
         <h3 className="font-bold">All campaigns{!loading && ` (${ads.length})`}</h3>
@@ -274,10 +299,12 @@ export default function AdsManager() {
                 </p>
                 <p className="mt-1 text-xs text-muted">{ad.starts_at ? new Date(ad.starts_at).toLocaleString() : 'Immediately'} – {ad.ends_at ? new Date(ad.ends_at).toLocaleString() : 'No end date'}</p>
               </div>
-              <div className="grid grid-cols-2 gap-2 sm:col-span-2 sm:flex sm:justify-end xl:col-span-1">
-                <button type="button" onClick={() => beginEdit(ad)} aria-label={`Edit ${ad.title}`} className={secondary}><Pencil size={16} aria-hidden="true" /> Edit</button>
-                <button type="button" onClick={() => void remove(ad)} aria-label={`Delete ${ad.title}`} className={`${secondary} text-error hover:bg-error/10`}><Trash2 size={16} aria-hidden="true" /> Delete</button>
-              </div>
+              {(canEdit || canDelete) && (
+                <div className="grid grid-cols-2 gap-2 sm:col-span-2 sm:flex sm:justify-end xl:col-span-1">
+                  {canEdit && <button type="button" onClick={() => beginEdit(ad)} aria-label={`Edit ${ad.title}`} className={secondary}><Pencil size={16} aria-hidden="true" /> Edit</button>}
+                  {canDelete && <button type="button" onClick={() => void remove(ad)} aria-label={`Delete ${ad.title}`} className={`${secondary} text-error hover:bg-error/10`}><Trash2 size={16} aria-hidden="true" /> Delete</button>}
+                </div>
+              )}
             </article>
           ))
         )}
