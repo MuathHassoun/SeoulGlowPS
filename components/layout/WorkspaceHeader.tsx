@@ -43,7 +43,7 @@ export default function WorkspaceHeader({ role, name }: WorkspaceHeaderProps) {
           </Link>
         </div>
       </div>
-      <div className="h-1 bg-gradient-to-r from-rose-blush via-primary to-rose-blush/20" />
+      <div className="h-1 bg-linear-to-r from-rose-blush via-primary to-rose-blush/20" />
     </header>
   );
 }

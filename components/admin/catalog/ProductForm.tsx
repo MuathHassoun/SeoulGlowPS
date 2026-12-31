@@ -1,6 +1,6 @@
 // components/admin/ProductForm.tsx
 'use client';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { CheckboxField, Field, FormError, inputClass, primaryButtonClass, secondaryButtonClass, slugify } from '@/components/admin/shared/fields';
@@ -78,6 +78,20 @@ interface Props {
   initialFilterValues?: Record<string, string>;
 }
 
+const cardClass = 'min-w-0 rounded-2xl border border-divider bg-surface p-4 shadow-sm sm:p-6';
+
+function Section({ title, description, children }: { title: string; description: string; children: ReactNode }) {
+  return (
+    <section className={`${cardClass} space-y-5`}>
+      <div className="border-b border-divider pb-3">
+        <h3 className="text-lg font-bold text-text">{title}</h3>
+        <p className="mt-0.5 text-xs leading-5 text-muted">{description}</p>
+      </div>
+      {children}
+    </section>
+  );
+}
+
 export default function ProductForm({ mode, productId, initial, categories, brands, returnTo = '/admin', catalogSource, showAdminOnlyData = true, customFilters = [], initialFilterValues = {} }: Props) {
   const router = useRouter();
   const [values, setValues] = useState<ProductFormValues>({
@@ -91,6 +105,9 @@ export default function ProductForm({ mode, productId, initial, categories, bran
 
   const set = <K extends keyof ProductFormValues>(key: K, value: ProductFormValues[K]) =>
     setValues((v) => ({ ...v, [key]: value }));
+
+  const discountTooHigh =
+    values.price !== '' && values.discount_price !== '' && Number(values.discount_price) >= Number(values.price);
 
   async function onSubmit(e: React.SubmitEvent) {
     e.preventDefault();
@@ -107,15 +124,10 @@ export default function ProductForm({ mode, productId, initial, categories, bran
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-6">
-      <FormError message={error} />
-
-      <section className="space-y-4 rounded-2xl border border-divider bg-background/60 p-4 sm:p-5">
-        <div>
-          <h3 className="font-bold text-text">Storefront presentation</h3>
-          <p className="mt-1 text-xs text-muted">Names and description shown to shoppers. Internal source data stays below.</p>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+    // 16px inputs on phones stop iOS from zooming on focus
+    <form onSubmit={onSubmit} className="mx-auto w-full max-w-5xl space-y-4 sm:space-y-6 [&_input]:text-base [&_select]:text-base [&_textarea]:text-base sm:[&_input]:text-sm sm:[&_select]:text-sm sm:[&_textarea]:text-sm">
+      <Section title="Storefront presentation" description="Names and description shown to shoppers.">
+        <div className="grid gap-4 *:min-w-0 sm:grid-cols-2">
           <Field label="Primary name" htmlFor="prod-name">
             <input id="prod-name" required maxLength={250} value={values.name} onChange={(e) => {
               set('name', e.target.value);
@@ -134,9 +146,6 @@ export default function ProductForm({ mode, productId, initial, categories, bran
               set('slug', slugify(e.target.value));
             }} className={inputClass} />
           </Field>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Category" htmlFor="prod-category">
             <select id="prod-category" required value={values.category_id ?? ''} onChange={(e) => set('category_id', Number(e.target.value))} className={inputClass}>
               {categories.map((c) => <option key={c.category_id} value={c.category_id}>{c.name}</option>)}
@@ -151,40 +160,41 @@ export default function ProductForm({ mode, productId, initial, categories, bran
         </div>
 
         <Field label="Description" htmlFor="prod-desc">
-          <textarea id="prod-desc" rows={4} value={values.description} onChange={(e) => set('description', e.target.value)} className={inputClass} />
+          <textarea id="prod-desc" dir="auto" rows={5} value={values.description} onChange={(e) => set('description', e.target.value)} className={inputClass} />
         </Field>
 
         <ImageUrlField id="prod-image" label="Main product image" value={values.image_url} onChange={(value) => set('image_url', value)} />
-      </section>
+      </Section>
 
-      {customFilters.length > 0 && <section className="space-y-4 rounded-2xl border border-divider bg-background/60 p-4 sm:p-5">
-        <div>
-          <h3 className="font-bold text-text">Product filters</h3>
-          <p className="mt-1 text-xs text-muted">Add comma-separated values. These details power the customer filters and are also shown in product details.</p>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {customFilters.map((filter) => (
-            <Field key={filter.key} label={filter.label} htmlFor={`product-filter-${filter.key}`}>
-              <input
-                id={`product-filter-${filter.key}`}
-                maxLength={2000}
-                placeholder="For example: dry, sensitive"
-                value={filterValues[filter.key] ?? ''}
-                onChange={(event) => setFilterValues((current) => ({ ...current, [filter.key]: event.target.value }))}
-                className={inputClass}
-              />
+      <Section
+        title="Price and stock"
+        description={mode === 'edit' ? 'Edits the first variant. Use the product list to update other variants.' : 'For the first (default) variant.'}
+      >
+        <div className={`grid grid-cols-2 gap-3 *:min-w-0 sm:gap-4 ${showAdminOnlyData ? 'xl:grid-cols-4' : 'md:grid-cols-3'}`}>
+          <Field label="Retail price (ILS)" htmlFor="var-price">
+            <input id="var-price" type="number" inputMode="decimal" required min="0" step="0.01" value={values.price} onChange={(e) => set('price', e.target.value)} className={inputClass} />
+          </Field>
+          <Field label="Discount price" htmlFor="var-discount">
+            <input id="var-discount" type="number" inputMode="decimal" min="0" step="0.01" value={values.discount_price} onChange={(e) => set('discount_price', e.target.value)} className={inputClass} />
+          </Field>
+          <Field label="Stock quantity" htmlFor="var-stock">
+            <input id="var-stock" type="number" inputMode="numeric" required min="0" step="1" value={values.stock_quantity} onChange={(e) => set('stock_quantity', e.target.value)} className={inputClass} />
+          </Field>
+          {showAdminOnlyData && (
+            <Field label="Wholesale cost (ILS)" htmlFor="var-wholesale">
+              <input id="var-wholesale" type="number" inputMode="decimal" min="0" step="0.01" value={values.wholesale_price} onChange={(e) => set('wholesale_price', e.target.value)} className={inputClass} />
             </Field>
-          ))}
+          )}
         </div>
-      </section>}
+        {discountTooHigh && (
+          <p role="status" className="rounded-lg bg-warning/10 px-3 py-2 text-xs font-medium text-warning">
+            The discount price isn’t lower than the retail price.
+          </p>
+        )}
+      </Section>
 
-      <section className="space-y-4 rounded-2xl border border-divider bg-background/60 p-4 sm:p-5">
-        <div>
-          <h3 className="font-bold text-text">Inventory and identifiers</h3>
-          <p className="mt-1 text-xs text-muted">Identifiers and stock details are staff-only. Wholesale cost and the original source record are admin-only.</p>
-          {mode === 'edit' && <p className="mt-1 text-xs text-muted">This section edits the first variant. Use the product list to update other variants.</p>}
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <Section title="Identifiers and packaging" description="Staff-only details.">
+        <div className="grid gap-4 *:min-w-0 sm:grid-cols-2 lg:grid-cols-3">
           <Field label="Item / model number" htmlFor="prod-model">
             <input id="prod-model" maxLength={150} value={values.model_number} onChange={(e) => set('model_number', e.target.value)} className={inputClass} />
           </Field>
@@ -204,51 +214,65 @@ export default function ProductForm({ mode, productId, initial, categories, bran
             <input id="var-fnsku" maxLength={20} value={values.fnsku} onChange={(e) => set('fnsku', e.target.value)} className={inputClass} />
           </Field>
           <Field label="Net content" htmlFor="var-net-content">
-            <input id="var-net-content" type="number" min="0.01" step="0.01" value={values.net_content_value} onChange={(e) => set('net_content_value', e.target.value)} className={inputClass} />
+            <input id="var-net-content" type="number" inputMode="decimal" min="0.01" step="0.01" value={values.net_content_value} onChange={(e) => set('net_content_value', e.target.value)} className={inputClass} />
           </Field>
           <Field label="Content unit" htmlFor="var-net-unit">
             <input id="var-net-unit" maxLength={10} placeholder="ml, g" value={values.net_content_unit} onChange={(e) => set('net_content_unit', e.target.value)} className={inputClass} />
           </Field>
           <Field label="Pack count" htmlFor="var-pack-count">
-            <input id="var-pack-count" type="number" min="1" step="1" value={values.pack_count} onChange={(e) => set('pack_count', e.target.value)} className={inputClass} />
+            <input id="var-pack-count" type="number" inputMode="numeric" min="1" step="1" value={values.pack_count} onChange={(e) => set('pack_count', e.target.value)} className={inputClass} />
           </Field>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Field label="Retail price (ILS)" htmlFor="var-price">
-            <input id="var-price" type="number" required min="0" step="0.01" value={values.price} onChange={(e) => set('price', e.target.value)} className={inputClass} />
-          </Field>
-          <Field label="Discount price" htmlFor="var-discount">
-            <input id="var-discount" type="number" min="0" step="0.01" value={values.discount_price} onChange={(e) => set('discount_price', e.target.value)} className={inputClass} />
-          </Field>
-          <Field label="Stock quantity" htmlFor="var-stock">
-            <input id="var-stock" type="number" required min="0" step="1" value={values.stock_quantity} onChange={(e) => set('stock_quantity', e.target.value)} className={inputClass} />
-          </Field>
-          {showAdminOnlyData && <Field label="Wholesale cost (ILS)" htmlFor="var-wholesale">
-            <input id="var-wholesale" type="number" min="0" step="0.01" value={values.wholesale_price} onChange={(e) => set('wholesale_price', e.target.value)} className={inputClass} />
-          </Field>}
+      </Section>
+
+      {customFilters.length > 0 && (
+        <Section title="Product filters" description="Comma-separated values. They power customer filters and appear in product details.">
+          <div className="grid gap-4 *:min-w-0 sm:grid-cols-2">
+            {customFilters.map((filter) => (
+              <Field key={filter.key} label={filter.label} htmlFor={`product-filter-${filter.key}`}>
+                <input
+                  id={`product-filter-${filter.key}`}
+                  dir="auto"
+                  maxLength={2000}
+                  placeholder="For example: dry, sensitive"
+                  value={filterValues[filter.key] ?? ''}
+                  onChange={(event) => setFilterValues((current) => ({ ...current, [filter.key]: event.target.value }))}
+                  className={inputClass}
+                />
+              </Field>
+            ))}
+          </div>
+        </Section>
+      )}
+
+      {showAdminOnlyData && catalogSource && (
+        <details className={cardClass}>
+          <summary className="cursor-pointer font-semibold text-text">Original catalog record</summary>
+          <div className="mt-4 space-y-3">
+            <dl className="grid grid-cols-2 gap-3 text-sm">
+              <div><dt className="text-xs text-muted">Source item</dt><dd className="mt-1 wrap-break-word font-medium">{catalogSource.source_item_number ?? '—'}</dd></div>
+              <div><dt className="text-xs text-muted">Source page</dt><dd className="mt-1 wrap-break-word font-medium">{catalogSource.source_page ?? '—'}</dd></div>
+            </dl>
+            <pre dir="auto" className="max-h-96 overflow-auto rounded-xl bg-background p-3 text-xs leading-5 text-muted">{JSON.stringify(catalogSource.raw_data, null, 2)}</pre>
+          </div>
+        </details>
+      )}
+
+      <div className={cardClass}>
+        <CheckboxField id="prod-active" label="Visible in store" checked={values.is_active} onChange={(v) => set('is_active', v)} />
+      </div>
+
+      {/* Sits above the mobile bottom nav */}
+      <div className="sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-30 space-y-2 rounded-2xl border border-divider bg-surface/95 p-3 shadow-lg backdrop-blur lg:bottom-4">
+        <FormError message={error} />
+        <div className="flex gap-2 sm:justify-end">
+          <Link href={`${returnTo}/products`} className={`${secondaryButtonClass} min-h-11 justify-center`}>
+            Cancel
+          </Link>
+          <button type="submit" disabled={saving} className={`${primaryButtonClass} min-h-11 flex-1 justify-center sm:flex-none`}>
+            {saving ? 'Saving...' : mode === 'create' ? 'Create product' : 'Save changes'}
+          </button>
         </div>
-      </section>
-
-      {showAdminOnlyData && catalogSource && <details className="rounded-2xl border border-divider bg-surface p-4 sm:p-5">
-        <summary className="cursor-pointer font-semibold text-text">Original catalog record</summary>
-        <div className="mt-4 space-y-3">
-          <dl className="grid gap-3 text-sm sm:grid-cols-2">
-            <div><dt className="text-xs text-muted">Source item</dt><dd className="mt-1 font-medium">{catalogSource.source_item_number ?? '—'}</dd></div>
-            <div><dt className="text-xs text-muted">Source page</dt><dd className="mt-1 font-medium">{catalogSource.source_page ?? '—'}</dd></div>
-          </dl>
-          <pre dir="auto" className="max-h-96 overflow-auto rounded-xl bg-background p-3 text-xs leading-5 text-muted">{JSON.stringify(catalogSource.raw_data, null, 2)}</pre>
-        </div>
-      </details>}
-
-      <CheckboxField id="prod-active" label="Visible in store" checked={values.is_active} onChange={(v) => set('is_active', v)} />
-
-      <div className="flex gap-2 pt-2">
-        <button type="submit" disabled={saving} className={primaryButtonClass}>
-          {saving ? 'Saving...' : mode === 'create' ? 'Create product' : 'Save changes'}
-        </button>
-        <Link href={`${returnTo}/products`} className={secondaryButtonClass}>
-          Cancel
-        </Link>
       </div>
     </form>
   );

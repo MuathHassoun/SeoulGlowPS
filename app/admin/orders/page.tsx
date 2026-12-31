@@ -40,7 +40,23 @@ async function OrdersContent({ searchParams }: PageProps) {
         {ORDER_STATUSES.map((s) => tab(s, s))}
       </div>
 
-      <div className="mt-4 overflow-x-auto">
+      <div className="mt-4 grid gap-3 lg:hidden">
+        {rows.length === 0 ? <p className="rounded-xl border border-dashed border-[var(--divider)] px-4 py-8 text-center text-sm text-[var(--muted)]">No orders found.</p> : rows.map((o) => (
+          <article key={o.order_id} className="rounded-xl border border-[var(--divider)] bg-background/50 p-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="font-semibold">Order #{o.order_id}</p>
+                <p className="mt-1 truncate text-sm text-text">{o.full_name}</p>
+                <p className="truncate text-xs text-[var(--muted)]">{o.email}</p>
+              </div>
+              <p className="shrink-0 font-semibold tabular-nums">{formatPrice(o.total_amount)}</p>
+            </div>
+            <p className="mt-3 border-t border-[var(--divider)] pt-3 text-xs text-[var(--muted)]">{formatDate(o.created_at)}</p>
+            <div className="mt-3"><OrderControls orderId={o.order_id} status={o.status} paymentStatus={o.payment_status} /></div>
+          </article>
+        ))}
+      </div>
+      <div className="relative mt-4 hidden overflow-x-auto lg:block">
         <table className="w-full text-left text-sm">
           <thead className="text-xs uppercase tracking-wider text-[var(--muted)]">
             <tr>

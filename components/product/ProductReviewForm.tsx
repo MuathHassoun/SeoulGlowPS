@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, type FormEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAppSelector } from '@/store/hooks';
 import { useMounted } from '@/store/useWishlist';
@@ -18,7 +18,7 @@ export default function ProductReviewForm({ productId }: { productId: number }) 
   const [isError, setIsError] = useState(false);
   const [sending, setSending] = useState(false);
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     setNotice('');
     setIsError(false);

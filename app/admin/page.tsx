@@ -65,7 +65,7 @@ async function DashboardContent() {
         {recentOrders.length === 0 ? (
           <p className="text-sm text-[var(--muted)]">No orders yet.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="text-xs uppercase tracking-wider text-[var(--muted)]">
                 <tr>

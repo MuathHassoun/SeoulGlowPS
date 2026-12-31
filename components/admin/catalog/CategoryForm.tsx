@@ -52,37 +52,40 @@ export default function CategoryForm({ mode, categoryId, parents, initial, retur
     router.refresh();
   }
 
+  const cancelClass = `${secondaryButtonClass} min-h-11 justify-center`;
+
   return (
-    <form onSubmit={onSubmit} className="max-w-2xl space-y-4">
-      <FormError message={error} />
+    <form onSubmit={onSubmit} className="max-w-2xl space-y-4 [&_input]:text-base [&_select]:text-base [&_textarea]:text-base sm:[&_input]:text-sm sm:[&_select]:text-sm sm:[&_textarea]:text-sm">
+      <div className="grid gap-4 *:min-w-0 sm:grid-cols-2">
+        <Field label="Name" htmlFor="cat-name">
+          <input
+            id="cat-name"
+            dir="auto"
+            required
+            maxLength={100}
+            value={values.name}
+            onChange={(e) => {
+              set('name', e.target.value);
+              if (!slugTouched) set('slug', slugify(e.target.value));
+            }}
+            className={inputClass}
+          />
+        </Field>
 
-      <Field label="Name" htmlFor="cat-name">
-        <input
-          id="cat-name"
-          required
-          maxLength={100}
-          value={values.name}
-          onChange={(e) => {
-            set('name', e.target.value);
-            if (!slugTouched) set('slug', slugify(e.target.value));
-          }}
-          className={inputClass}
-        />
-      </Field>
-
-      <Field label="Slug" htmlFor="cat-slug" hint="Used in the URL, e.g. /category/laptops">
-        <input
-          id="cat-slug"
-          required
-          maxLength={150}
-          value={values.slug}
-          onChange={(e) => {
-            setSlugTouched(true);
-            set('slug', slugify(e.target.value));
-          }}
-          className={inputClass}
-        />
-      </Field>
+        <Field label="Slug" htmlFor="cat-slug" hint={`URL: /category/${values.slug || '…'}`}>
+          <input
+            id="cat-slug"
+            required
+            maxLength={150}
+            value={values.slug}
+            onChange={(e) => {
+              setSlugTouched(true);
+              set('slug', slugify(e.target.value));
+            }}
+            className={inputClass}
+          />
+        </Field>
+      </div>
 
       <Field label="Parent category" htmlFor="cat-parent">
         <select
@@ -101,28 +104,28 @@ export default function CategoryForm({ mode, categoryId, parents, initial, retur
       </Field>
 
       <Field label="Description" htmlFor="cat-desc">
-        <textarea
-          id="cat-desc"
-          rows={3}
-          value={values.description}
-          onChange={(e) => set('description', e.target.value)}
-          className={inputClass}
-        />
+        <textarea id="cat-desc" dir="auto" rows={3} value={values.description} onChange={(e) => set('description', e.target.value)} className={inputClass} />
       </Field>
 
       <ImageUrlField id="cat-image" label="Category image" value={values.image_url} onChange={(value) => set('image_url', value)} />
 
-      <CheckboxField id="cat-active" label="Visible in store" checked={values.is_active} onChange={(v) => set('is_active', v)} />
+      <div className="rounded-xl border border-divider bg-background p-3">
+        <CheckboxField id="cat-active" label="Visible in store" checked={values.is_active} onChange={(v) => set('is_active', v)} />
+      </div>
 
-      <div className="flex gap-2 pt-2">
-        <button type="submit" disabled={saving} className={primaryButtonClass}>
-          {saving ? 'Saving...' : mode === 'create' ? 'Create category' : 'Save changes'}
-        </button>
-        {onCancel ? (
-          <button type="button" onClick={onCancel} className={secondaryButtonClass}>Cancel</button>
-        ) : (
-          <Link href={`${returnTo}/categories`} className={secondaryButtonClass}>Cancel</Link>
-        )}
+      {/* Sticky only inside the dialog, so it can't hide behind the page's bottom nav */}
+      <div className={`space-y-2 ${onCancel ? 'sticky -bottom-6 z-10 -mx-4 border-t border-divider bg-surface px-4 py-3 sm:-bottom-7 sm:-mx-7 sm:px-7' : 'pt-2'}`}>
+        <FormError message={error} />
+        <div className="flex gap-2 sm:justify-end">
+          {onCancel ? (
+            <button type="button" onClick={onCancel} className={cancelClass}>Cancel</button>
+          ) : (
+            <Link href={`${returnTo}/categories`} className={cancelClass}>Cancel</Link>
+          )}
+          <button type="submit" disabled={saving} className={`${primaryButtonClass} min-h-11 flex-1 justify-center sm:flex-none`}>
+            {saving ? 'Saving...' : mode === 'create' ? 'Create category' : 'Save changes'}
+          </button>
+        </div>
       </div>
     </form>
   );

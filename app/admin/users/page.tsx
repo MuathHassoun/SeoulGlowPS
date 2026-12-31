@@ -69,7 +69,7 @@ async function UsersContent({ searchParams }: PageProps) {
         ))}
       </div>
 
-      <div className="mt-4 hidden overflow-x-auto md:block">
+      <div className="relative mt-4 hidden overflow-x-auto md:block">
         <table className="w-full text-left text-sm">
           <thead className="text-xs uppercase tracking-wider text-[var(--muted)]">
             <tr>

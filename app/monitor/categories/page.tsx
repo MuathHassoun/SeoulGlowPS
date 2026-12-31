@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import AdminPager from '@/components/admin/shared/AdminPager';
 import CategoryCrudController, { CategoryRowActions } from '@/components/admin/catalog/CategoryCrudController';
+import CategoryMobileCard from '@/components/admin/catalog/CategoryMobileCard';
 import MonitorLoading from '@/components/monitor/MonitorLoading';
 import { requireMonitorPage } from '@/lib/admin-auth';
 import { ADMIN_PAGE_SIZE, listCategoryOptions, parseListParams } from '@/lib/admin-data';
@@ -31,7 +32,7 @@ async function MonitorCategoriesContent({ searchParams }: Props) {
         </form>
         </div>
       </div>
-      <div className="mt-5 hidden overflow-x-auto md:block">
+      <div className="relative mt-5 hidden overflow-x-auto md:block">
         <table className="w-full text-left text-sm">
           <thead className="text-xs uppercase tracking-wider text-muted">
             <tr><th className="px-3 py-2">Category</th><th className="px-3 py-2">Slug</th><th className="px-3 py-2">Parent</th><th className="px-3 py-2">Products</th><th className="px-3 py-2">Visibility</th><th className="px-3 py-2"><span className="sr-only">Report</span></th></tr>
@@ -55,28 +56,13 @@ async function MonitorCategoriesContent({ searchParams }: Props) {
         {rows.length === 0 ? (
           <p className="rounded-xl border border-dashed border-divider px-4 py-8 text-center text-sm text-muted">No categories found.</p>
         ) : rows.map((category) => (
-          <article key={category.category_id} className="rounded-xl border border-divider bg-background/60 p-3">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <h3 className="break-words text-sm font-semibold">{category.name}</h3>
-                <p className="mt-1 break-all text-xs text-muted">{category.slug}</p>
-              </div>
-              <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${category.is_active ? 'bg-success/10 text-success' : 'bg-beige text-muted'}`}>
-                {category.is_active ? 'Active' : 'Hidden'}
-              </span>
-            </div>
-            <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-divider pt-3 text-sm">
-              <div className="min-w-0">
-                <dt className="text-xs text-muted">Parent</dt>
-                <dd className="mt-0.5 break-words">{category.parent_name ?? 'Top level'}</dd>
-              </div>
-              <div>
-                <dt className="text-xs text-muted">Products</dt>
-                <dd className="mt-0.5">{category.product_count}</dd>
-              </div>
-            </dl>
-            <div className="mt-3 flex justify-end border-t border-divider pt-3"><CategoryRowActions categoryId={category.category_id} name={category.name} canEdit={permissions.categories_edit} canDelete={permissions.categories_delete} reportHref={`/monitor/reports/new?entity_type=category&entity_id=${category.category_id}`} /></div>
-          </article>
+          <CategoryMobileCard
+            key={category.category_id}
+            category={category}
+            canEdit={permissions.categories_edit}
+            canDelete={permissions.categories_delete}
+            reportHref={`/monitor/reports/new?entity_type=category&entity_id=${category.category_id}`}
+          />
         ))}
       </div>
       <AdminPager basePath="/monitor/categories" params={{ q }} page={page} total={total} pageSize={ADMIN_PAGE_SIZE} />

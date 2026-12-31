@@ -195,7 +195,7 @@ function FilterPanel({ brands, bounds, custom, showTitle = true }: PanelProps & 
       {visible.brands && brands.length > 0 && (
         <fieldset className="py-4">
           <legend className="mb-2 p-0 text-sm font-semibold">Brand</legend>
-          <div className="flex max-h-64 flex-col overflow-y-auto pr-1">
+          <div className="flex max-h-64 flex-col overflow-y-auto px-1">
             {brands.map((b) => (
               <CheckRow
                 key={b.brand_id}
@@ -213,7 +213,7 @@ function FilterPanel({ brands, bounds, custom, showTitle = true }: PanelProps & 
       {custom.map((filter) => (
         <fieldset key={filter.key} className="py-4">
           <legend className="mb-2 p-0 text-sm font-semibold">{filter.label}</legend>
-          <div className="flex max-h-52 flex-col overflow-y-auto pr-1">
+          <div className="flex max-h-52 flex-col overflow-y-auto px-1">
             {filter.options.map((option) => (
               <CheckRow
                 key={option.value}
@@ -266,7 +266,7 @@ export function FilterSidebar(props: PanelProps) {
   return (
     <aside
       aria-label="Filters"
-      className="hidden max-h-[calc(100svh_-_var(--store-header-height,6rem)_-_2rem)] self-start overflow-y-auto rounded-2xl border border-divider bg-surface p-5 lg:sticky lg:top-[calc(var(--store-header-height,6rem)_+_1rem)] lg:block"
+      className="hidden min-w-0 max-h-[calc(100svh-var(--store-header-height,6rem)-2rem)] self-start overflow-y-auto rounded-2xl border border-divider bg-surface p-5 lg:sticky lg:top-[calc(var(--store-header-height,6rem)+1rem)] lg:block"
     >
       <FilterPanel {...props} />
     </aside>

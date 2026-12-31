@@ -12,6 +12,8 @@ import { getMonitorPermissions } from '@/lib/monitor-permissions';
 export const metadata = { title: 'Products monitor | SeoulGlow' };
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
+export const instant = false;
+
 async function MonitorProductsContent({ searchParams }: Props) {
   const monitor = await requireMonitorPage();
   const permissions = await getMonitorPermissions(monitor.user_id);
@@ -33,8 +35,8 @@ async function MonitorProductsContent({ searchParams }: Props) {
           </form>
         </div>
       </div>
-      <div className="mt-5 overflow-x-auto">
-        <table className="w-full text-left text-sm">
+      <div className="relative mt-5 hidden w-full min-w-0 max-w-full overflow-x-auto overscroll-x-contain lg:block">
+        <table className="w-full min-w-[760px] text-left text-sm">
           <thead className="text-xs uppercase tracking-wider text-muted">
             <tr><th className="px-3 py-2">Product</th><th className="px-3 py-2">Price</th><th className="px-3 py-2">Discount</th><th className="px-3 py-2">Stock</th><th className="px-3 py-2">Variant on</th><th className="px-3 py-2">In store</th><th className="px-3 py-2"><span className="sr-only">Save</span></th></tr>
           </thead>
@@ -45,6 +47,13 @@ async function MonitorProductsContent({ searchParams }: Props) {
           </tbody>
         </table>
       </div>
+
+      <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:hidden">
+        {rows.length === 0 ? <p className="rounded-xl border border-dashed border-divider px-4 py-8 text-center text-sm text-muted">No products found.</p> : rows.map((item) => (
+          <VariantRow key={item.variant_id} item={item} mode="card" editable={permissions.products_edit} canOpen={permissions.products_edit || permissions.products_delete} workspacePath="/monitor" />
+        ))}
+      </div>
+
       <AdminPager basePath="/monitor/products" params={{ q }} page={page} total={total} pageSize={ADMIN_PAGE_SIZE} />
     </section>
   );

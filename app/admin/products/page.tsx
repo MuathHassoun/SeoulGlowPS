@@ -11,6 +11,8 @@ import { ADMIN_PAGE_SIZE, listVariants, parseListParams } from '@/lib/admin-data
 
 type PageProps = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
+export const instant = false;
+
 async function ProductsContent({ searchParams }: PageProps) {
   await requireAdminPage();
   const { q, page, offset } = parseListParams(await searchParams);
@@ -45,8 +47,8 @@ async function ProductsContent({ searchParams }: PageProps) {
         </div>
       </div>
 
-      <div className="mt-4 overflow-x-auto">
-        <table className="w-full text-left text-sm">
+      <div className="relative mt-4 hidden w-full min-w-0 max-w-full overflow-x-auto overscroll-x-contain lg:block">
+        <table className="w-full min-w-[760px] text-left text-sm">
           <thead className="text-xs uppercase tracking-wider text-[var(--muted)]">
             <tr>
               <th className="px-3 py-2 font-semibold">Product</th>
@@ -72,6 +74,14 @@ async function ProductsContent({ searchParams }: PageProps) {
             )}
           </tbody>
         </table>
+      </div>
+
+      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:hidden">
+        {rows.length === 0 ? (
+          <p className="rounded-xl border border-dashed border-[var(--divider)] px-4 py-8 text-center text-sm text-[var(--muted)]">No products found.</p>
+        ) : (
+          rows.map((item) => <VariantRow key={item.variant_id} item={item} mode="card" />)
+        )}
       </div>
 
       <AdminPager basePath="/admin/products" params={{ q }} page={page} total={total} pageSize={ADMIN_PAGE_SIZE} />

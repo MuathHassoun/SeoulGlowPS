@@ -279,7 +279,7 @@ export default function Header() {
 
     return (
         <>
-            <header ref={stickyHeaderRef} className="brand-header-shadow sticky top-0 z-80 w-full border-b border-divider bg-background/95 text-text backdrop-blur-xl">
+            <header ref={stickyHeaderRef} className="brand-header-shadow sticky top-0 z-100 w-full border-b border-divider bg-background/95 text-text backdrop-blur-xl">
                 {announcement.enabled && announcement.text && (
                     <Link href={announcement.href} className="block bg-primary px-4 py-2 text-center text-xs font-semibold text-white transition hover:bg-primary-hover sm:text-sm">
                         {announcement.text}
@@ -476,7 +476,7 @@ export default function Header() {
 
             {/* Outside <header>: its backdrop-blur would trap this fixed overlay inside the header's height */}
             {isMenuOpen && (
-                <div className="fixed inset-0 z-50 xl:hidden">
+                <div className="fixed inset-0 z-200 xl:hidden">
                     <button type="button" aria-label="Close menu" tabIndex={-1} onClick={closeMenu} className="absolute inset-0 h-full w-full cursor-default bg-text/50" />
 
                     <div
