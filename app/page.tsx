@@ -140,7 +140,7 @@ async function TopRatedProducts() {
 
 export default function Home() {
   return (
-    <main className="flex flex-col pb-12">
+    <main className="flex flex-col bg-background pb-12 text-text">
       <Suspense fallback={null}>
         <HomeAdPlacements />
       </Suspense>
