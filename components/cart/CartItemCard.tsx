@@ -107,7 +107,7 @@ export function CartItemCard({ item }: { item: CartItem }) {
         <div className="flex min-w-24 flex-col items-end text-right">
           {hasDiscount && (
             <div className="flex items-center gap-1.5">
-              <span className="rounded-full bg-error/100 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+              <span className="rounded-full bg-error px-1.5 py-0.5 text-[10px] font-semibold text-white">
                 -{discountPct}%
               </span>
               <span className="text-xs text-dusty-rose line-through tabular-nums">

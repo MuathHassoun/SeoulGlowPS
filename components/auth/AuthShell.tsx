@@ -31,7 +31,7 @@ export default function AuthShell({
       />
 
       <div
-        className={`mx-auto grid w-full max-w-[1360px] items-stretch gap-7 xl:gap-12 ${
+        className={`mx-auto grid w-full max-w-340 items-stretch gap-7 xl:gap-12 ${
           isSignup
             ? 'lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]'
             : 'lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]'
@@ -39,7 +39,7 @@ export default function AuthShell({
       >
         <section
           className={`relative z-10 mx-auto w-full rounded-[1.75rem] border border-white/90 bg-surface/90 p-5 shadow-[0_24px_70px_rgba(73,52,58,0.10)] backdrop-blur sm:p-8 lg:p-9 ${
-            isSignup ? 'max-w-[600px]' : 'max-w-[520px]'
+            isSignup ? 'max-w-150' : 'max-w-130'
           }`}
         >
           <div className="mb-7">
@@ -47,7 +47,7 @@ export default function AuthShell({
             <h1 className="text-4xl font-bold leading-[1.05] tracking-tight text-text sm:text-5xl">
               {title}
             </h1>
-            <p className="mt-3 max-w-[34rem] text-base leading-7 text-muted sm:text-lg">
+            <p className="mt-3 max-w-136 text-base leading-7 text-muted sm:text-lg">
               {subtitle}
             </p>
           </div>
@@ -56,18 +56,18 @@ export default function AuthShell({
 
         <div
           aria-hidden="true"
-          className={`relative hidden min-w-0 items-center justify-center overflow-hidden rounded-[2rem] border border-white/80 px-3 py-6 shadow-[0_20px_60px_rgba(73,52,58,0.07)] sm:px-5 lg:flex xl:px-7 ${
+          className={`relative hidden min-w-0 items-center justify-center overflow-hidden rounded-4xl border border-white/80 px-3 py-6 shadow-[0_20px_60px_rgba(73,52,58,0.07)] sm:px-5 lg:flex xl:px-7 ${
             isSignup ? 'bg-[#fff8f7]' : 'bg-[#fffaf8]'
           }`}
         >
-          <div className="absolute inset-4 rounded-[1.5rem] border border-divider/70 sm:inset-5" />
-          <div className="absolute left-7 top-7 z-20 inline-flex max-w-[calc(100%_-_3.5rem)] items-center gap-2 rounded-full border border-white bg-white/85 px-3 py-2 text-xs font-semibold text-text shadow-md backdrop-blur sm:left-9 sm:top-9 sm:px-4 sm:text-sm">
+          <div className="absolute inset-4 rounded-3xl border border-divider/70 sm:inset-5" />
+          <div className="absolute left-7 top-7 z-20 inline-flex max-w-[calc(100%-3.5rem)] items-center gap-2 rounded-full border border-white bg-white/85 px-3 py-2 text-xs font-semibold text-text shadow-md backdrop-blur sm:left-9 sm:top-9 sm:px-4 sm:text-sm">
             <span className="grid size-7 shrink-0 place-items-center rounded-full bg-rose-blush/60 text-primary">
               {isSignup ? <Sparkles className="size-4" /> : <Heart className="size-4" />}
             </span>
             <span>{isSignup ? 'Your glow starts here' : 'Your ritual, just for you'}</span>
           </div>
-          <div className={`relative z-10 w-full ${isSignup ? 'max-w-[700px]' : 'max-w-[620px]'}`}>
+          <div className={`relative z-10 w-full ${isSignup ? 'max-w-175' : 'max-w-155'}`}>
             {illustration}
           </div>
           <div className="absolute bottom-7 right-7 z-20 rounded-2xl border border-white/90 bg-white/80 px-4 py-2.5 text-xs text-muted shadow-lg backdrop-blur sm:bottom-9 sm:right-9 sm:px-5 sm:py-3">

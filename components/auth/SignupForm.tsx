@@ -34,7 +34,7 @@ export default function SignupForm() {
     if (password.length < MIN_PASSWORD_LENGTH) {
       next.password = `Use at least ${MIN_PASSWORD_LENGTH} characters`;
     }
-    if (confirm !== password) next.confirm = 'Passwords do not match';
+    if (confirm !== password) next.confirm = 'Passwords does not match';
     setErrors(next);
     if (Object.keys(next).length === 0) submit({ name, email, password });
   }
@@ -94,7 +94,7 @@ export default function SignupForm() {
 
       <Divider>Already registered?</Divider>
 
-      <p className="text-center text-sm text-[var(--muted)]">
+      <p className="text-center text-sm text-muted">
         Have an account?{' '}
         <Link href="/login" className="font-semibold text-text hover:underline">
           Login

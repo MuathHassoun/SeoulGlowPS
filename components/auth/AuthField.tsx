@@ -40,7 +40,7 @@ export default function AuthField({
         {Icon && (
           <Icon
             aria-hidden="true"
-            className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-dusty-rose transition-colors group-focus-within:text-text"
+            className="pointer-events-none absolute left-3.5 top-1/2 size-4.5 -translate-y-1/2 text-dusty-rose transition-colors group-focus-within:text-text"
           />
         )}
 
@@ -49,12 +49,12 @@ export default function AuthField({
           type={isPassword && visible ? 'text' : type}
           aria-invalid={error ? true : undefined}
           aria-describedby={error || hint ? messageId : undefined}
-          className={`block h-11 w-full rounded-xl border bg-[var(--background)] text-[15px] text-text outline-none transition placeholder:text-[var(--dusty-rose)] hover:border-[var(--input-border)] focus:bg-surface focus:ring-4 ${
+          className={`block h-11 w-full rounded-xl border bg-background text-[15px] text-text outline-none transition placeholder:text-dusty-rose hover:border-input-border focus:bg-surface focus:ring-4 ${
             Icon ? 'pl-10' : 'pl-3.5'
           } ${isPassword ? 'pr-11' : 'pr-3.5'} ${
             error
               ? 'border-error focus:border-error focus:ring-error/15'
-              : 'border-[var(--divider)] focus:border-[var(--primary)] focus:ring-[var(--primary)]/30'
+              : 'border-divider focus:border-primary focus:ring-(--primary)/30'
           } ${className}`}
           {...props}
         />
@@ -67,7 +67,7 @@ export default function AuthField({
             aria-pressed={visible}
             className="absolute right-1.5 top-1/2 grid size-8 -translate-y-1/2 cursor-pointer place-items-center rounded-lg text-muted transition hover:bg-text/5 hover:text-text focus-visible:outline-2 focus-visible:outline-primary"
           >
-            {visible ? <EyeOff className="size-[18px]" /> : <Eye className="size-[18px]" />}
+            {visible ? <EyeOff className="size-4.5" /> : <Eye className="size-4.5" />}
           </button>
         )}
       </div>

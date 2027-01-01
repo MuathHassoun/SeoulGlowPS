@@ -27,7 +27,7 @@ export function ShoppingCart({ children }: { children?: ReactNode }) {
   return (
     <section
       aria-labelledby="cart-heading"
-      className="mx-auto max-w-[1500px] px-4 py-6 text-text sm:px-6 sm:py-10 lg:px-8"
+      className="mx-auto max-w-375 px-4 py-6 text-text sm:px-6 sm:py-10 lg:px-8"
     >
       <div className="flex items-center gap-3">
         <button

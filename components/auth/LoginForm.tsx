@@ -53,14 +53,14 @@ export default function LoginForm() {
         labelAction={
           <Link
             href="/forgot-password"
-            className="text-xs font-medium text-[var(--muted)] transition hover:text-text hover:underline"
+            className="text-xs font-medium text-muted transition hover:text-text hover:underline"
           >
             Forgot password?
           </Link>
         }
       />
 
-      <label className="mb-5 flex w-fit cursor-pointer items-center gap-2 text-sm text-[var(--muted)]">
+      <label className="mb-5 flex w-fit cursor-pointer items-center gap-2 text-sm text-muted">
         <input
           type="checkbox"
           name="remember"

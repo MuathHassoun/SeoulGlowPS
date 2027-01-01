@@ -40,7 +40,7 @@ export function FormAlert({ message }: { message: string }) {
 /** Horizontal divider with a centered label. */
 export function Divider({ children }: { children: React.ReactNode }) {
   return (
-    <div className="my-6 flex items-center gap-3 text-xs text-[var(--muted)]">
+    <div className="my-6 flex items-center gap-3 text-xs text-muted">
       <span className="h-px flex-1 bg-divider" />
       {children}
       <span className="h-px flex-1 bg-divider" />
