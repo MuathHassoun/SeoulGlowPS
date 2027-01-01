@@ -137,12 +137,12 @@ export default function Search() {
                     onKeyDown={onKeyDown}
                 />
                 <button
-                    className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-xl bg-primary text-white transition hover:bg-primary-hover sm:size-11 sm:px-4 xl:flex xl:size-auto xl:rounded-none xl:px-6 xl:py-2.5"
+                    className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-xl bg-primary px-0 text-white transition hover:bg-primary-hover sm:size-11 xl:flex xl:size-auto xl:rounded-none xl:px-6 xl:py-2.5"
                     type="submit"
                     aria-label="Search"
                 >
                     <SearchIcon className="size-5" />
-                    <span className="hidden sm:inline">Search</span>
+                    <span className="hidden xl:inline">Search</span>
                 </button>
             </form>
 

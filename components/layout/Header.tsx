@@ -410,7 +410,7 @@ export default function Header() {
                                         title={label}
                                         aria-label={countLabel(label, counts[key])}
                                         aria-current={isActive(pathname, href) ? 'page' : undefined}
-                                        className={`${actionClass} max-md:hidden ${key === 'cart' ? 'bg-primary text-white hover:bg-primary-hover hover:text-white' : isActive(pathname, href) ? 'bg-rose-blush' : ''}`}
+                                        className={`${actionClass} ${key === 'cart' ? 'max-md:hidden bg-primary text-white hover:bg-primary-hover hover:text-white' : isActive(pathname, href) ? 'bg-rose-blush' : ''}`}
                                     >
                                         <span className="relative" aria-hidden="true">
                                             <Icon className="size-5" />
@@ -419,8 +419,8 @@ export default function Header() {
                                     </Link>
                                 ))}
 
-                                {/* Account (tablet and desktop) */}
-                                <div ref={accountMenuRef} className={`relative ${inWorkspace ? '' : 'hidden md:block'}`}>
+                                {/* Account (desktop only) */}
+                                <div ref={accountMenuRef} className="relative hidden xl:block">
                                     {signedIn ? (
                                         <>
                                             <button

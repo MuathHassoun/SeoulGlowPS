@@ -16,7 +16,7 @@ export default function CategoryPageSkeleton() {
   
         {/* Products */}
         <div className="mt-8 grid gap-8 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-10">
-          <div className="hidden h-[520px] rounded-2xl border border-divider lg:block" />
+          <div className="hidden h-130 rounded-2xl border border-divider lg:block" />
           <div>
             <div className="mb-4 flex items-center justify-between">
               <div className="h-5 w-40 rounded bg-beige" />
@@ -26,7 +26,7 @@ export default function CategoryPageSkeleton() {
               {Array.from({ length: 6 }).map((_, i) => (
                 <div
                   key={i}
-                  className={`aspect-[3/4] rounded-2xl bg-beige ${i > 0 && i < 2 ? 'hidden sm:block' : ''} ${
+                  className={`aspect-3/4 rounded-2xl bg-beige ${i > 0 && i < 2 ? 'hidden sm:block' : ''} ${
                     i >= 2 ? 'hidden sm:block' : ''
                   }`}
                 />

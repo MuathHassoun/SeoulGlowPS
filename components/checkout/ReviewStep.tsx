@@ -81,7 +81,7 @@ export function ReviewStep({ topRated }: { topRated?: ReactNode }) {
   return (
     <section
       aria-labelledby="review-heading"
-      className="mx-auto max-w-[1500px] px-4 py-6 text-text sm:px-6 sm:py-10 lg:px-8"
+      className="mx-auto max-w-375 px-4 py-6 text-text sm:px-6 sm:py-10 lg:px-8"
     >
       <h1 id="review-heading" className="text-2xl font-bold sm:text-3xl">
         Review Order
@@ -90,7 +90,7 @@ export function ReviewStep({ topRated }: { topRated?: ReactNode }) {
 
       {!mounted ? (
         <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]" aria-busy="true">
-          <div className="h-[480px] animate-pulse rounded-2xl bg-beige" />
+          <div className="h-120 animate-pulse rounded-2xl bg-beige" />
           <div className="h-60 animate-pulse rounded-2xl bg-beige" />
         </div>
       ) : items.length === 0 ? (
@@ -98,13 +98,13 @@ export function ReviewStep({ topRated }: { topRated?: ReactNode }) {
           <p className="text-lg font-semibold">Your cart is empty</p>
           <Link
             href="/products"
-            className="mt-4 inline-flex h-11 items-center rounded-lg bg-primary px-6 text-sm font-semibold text-white transition hover:bg-[var(--primary-hover)]"
+            className="mt-4 inline-flex h-11 items-center rounded-lg bg-primary px-6 text-sm font-semibold text-white transition hover:bg-primary-hover"
           >
             Browse products
           </Link>
         </div>
       ) : !ready ? (
-        <div className="mt-6 h-[480px] animate-pulse rounded-2xl bg-beige" aria-busy="true" />
+        <div className="mt-6 h-120 animate-pulse rounded-2xl bg-beige" aria-busy="true" />
       ) : (
         <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1fr_340px]">
           <div className="space-y-8 rounded-2xl bg-beige p-5 sm:p-8">
@@ -159,7 +159,7 @@ export function ReviewStep({ topRated }: { topRated?: ReactNode }) {
               type="button"
               onClick={placeOrder}
               disabled={placing}
-              className="inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-lg bg-primary px-6 text-base font-semibold text-white transition hover:bg-[var(--primary-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-lg bg-primary px-6 text-base font-semibold text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60"
             >
               {placing ? 'Placing order...' : 'Place Order'}
             </button>

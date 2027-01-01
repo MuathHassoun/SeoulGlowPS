@@ -220,7 +220,7 @@ export function ShippingPaymentStep() {
   return (
     <section
       aria-labelledby="checkout-heading"
-      className="mx-auto max-w-[1500px] px-4 py-6 text-text sm:px-6 sm:py-10 lg:px-8"
+      className="mx-auto max-w-375 px-4 py-6 text-text sm:px-6 sm:py-10 lg:px-8"
     >
       <h1 id="checkout-heading" className="text-2xl font-bold sm:text-3xl">
         Review Order
@@ -229,7 +229,7 @@ export function ShippingPaymentStep() {
 
       {!mounted || !user || loading ? (
         <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_380px]" aria-busy="true">
-          <div className="h-[520px] animate-pulse rounded-2xl bg-beige" />
+          <div className="h-130 animate-pulse rounded-2xl bg-beige" />
           <div className="h-80 animate-pulse rounded-2xl bg-beige" />
         </div>
       ) : items.length === 0 ? (
@@ -237,7 +237,7 @@ export function ShippingPaymentStep() {
           <p className="text-lg font-semibold">Your cart is empty</p>
           <Link
             href="/products"
-            className="mt-4 inline-flex h-11 items-center rounded-lg bg-primary px-6 text-sm font-semibold text-white transition hover:bg-[var(--primary-hover)]"
+            className="mt-4 inline-flex h-11 items-center rounded-lg bg-primary px-6 text-sm font-semibold text-white transition hover:bg-primary-hover"
           >
             Browse products
           </Link>
@@ -291,7 +291,7 @@ export function ShippingPaymentStep() {
                       maxLength={2}
                       value={form.exp_month}
                       onChange={(e) => set('exp_month', digitsOnly(e.target.value))}
-                      className={`${inputBase} ${errors.expiry ? 'border-error focus:ring-error/15' : 'border-[var(--divider)] focus:border-[var(--primary)] focus:ring-[var(--primary)]/30'}`}
+                      className={`${inputBase} ${errors.expiry ? 'border-error focus:ring-error/15' : 'border-divider focus:border-primary focus:ring-(--primary)/30'}`}
                     />
                     <span aria-hidden="true" className="text-dusty-rose">/</span>
                     <input
@@ -302,7 +302,7 @@ export function ShippingPaymentStep() {
                       maxLength={2}
                       value={form.exp_year}
                       onChange={(e) => set('exp_year', digitsOnly(e.target.value))}
-                      className={`${inputBase} ${errors.expiry ? 'border-error focus:ring-error/15' : 'border-[var(--divider)] focus:border-[var(--primary)] focus:ring-[var(--primary)]/30'}`}
+                      className={`${inputBase} ${errors.expiry ? 'border-error focus:ring-error/15' : 'border-divider focus:border-primary focus:ring-(--primary)/30'}`}
                     />
                   </div>
                   {errors.expiry && (
@@ -338,7 +338,7 @@ export function ShippingPaymentStep() {
               type="submit"
               form="checkout-form"
               disabled={submitting}
-              className="inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-lg bg-primary px-8 text-base font-semibold text-white transition hover:bg-[var(--primary-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60 sm:w-[380px]"
+              className="inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-lg bg-primary px-8 text-base font-semibold text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60 sm:w-95"
             >
               {submitting ? 'Please wait...' : 'Review Order'}
             </button>

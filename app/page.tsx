@@ -181,7 +181,7 @@ async function ShopByNeed() {
   if (!groups.length) return null;
 
   return (
-    <section aria-labelledby="shop-by-need-heading" className="bg-surface py-6 sm:py-10">
+    <section aria-labelledby="shop-by-need-heading" className="bg-background py-6 sm:py-10">
       <div className="mx-auto max-w-[1500px] px-4 sm:px-15 xl:px-0">
         <div className="mb-5 border-b border-divider pb-3">
           <p className="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-primary">A more personal edit</p>

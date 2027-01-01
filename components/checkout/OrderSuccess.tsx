@@ -24,7 +24,7 @@ export function OrderSuccess({ order, children }: { order: OrderSuccessData; chi
   return (
     <section
       aria-labelledby="order-success-heading"
-      className="mx-auto max-w-[1500px] px-4 py-10 text-text sm:px-6 lg:px-8"
+      className="mx-auto max-w-375 px-4 py-10 text-text sm:px-6 lg:px-8"
     >
       <div className="rounded-2xl bg-beige p-6 sm:p-8">
         <h1 id="order-success-heading" className="text-2xl font-bold text-text">
@@ -64,7 +64,7 @@ export function OrderSuccess({ order, children }: { order: OrderSuccessData; chi
         </p>
 
         <div className="mt-8 flex justify-end">
-            <Link href="/" className="inline-flex h-11 items-center rounded-lg bg-primary px-6 text-sm font-semibold text-white transition hover:bg-[var(--primary-hover)]">
+            <Link href="/" className="inline-flex h-11 items-center rounded-lg bg-primary px-6 text-sm font-semibold text-white transition hover:bg-primary-hover">
                 Continue shopping
             </Link>
         </div>
