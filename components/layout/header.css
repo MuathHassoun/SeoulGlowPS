@@ -27,10 +27,3 @@
     transform: translateY(2rem);
   }
 }
-
-/* Keeps page content clear of the phone dock */
-@media (width < 48rem) {
-  body:has(.store-dock-space) {
-    padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
-  }
-}

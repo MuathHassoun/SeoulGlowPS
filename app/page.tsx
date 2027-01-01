@@ -32,7 +32,7 @@ function Section({ id, title, align = 'left', action, className = '', children }
 
   return (
     <section aria-labelledby={id} className={`py-4 sm:py-6 ${className}`}>
-      <div className="mx-auto max-w-[1500px] px-4 sm:px-15 md:px-15 xl:px-0">
+      <div className="mx-auto max-w-375 px-4 sm:px-15 md:px-15 xl:px-0">
         <div
           className={`relative mb-4 flex items-center border-b border-divider pb-3 ${
             centered ? 'justify-center' : 'justify-between'
@@ -44,7 +44,7 @@ function Section({ id, title, align = 'left', action, className = '', children }
 
           <span
             aria-hidden
-            className={`absolute -bottom-px h-[4px] w-12 rounded-full bg-primary sm:w-35 ${
+            className={`absolute -bottom-px h-1 w-12 rounded-full bg-primary sm:w-35 ${
               centered ? 'left-1/2 -translate-x-1/2' : 'left-0'
             }`}
           />
@@ -60,7 +60,7 @@ function Section({ id, title, align = 'left', action, className = '', children }
 }
 
 function AdvertisingFallback() {
-  return <div className="min-h-[300px] w-full animate-pulse bg-beige md:min-h-[400px]" />;
+  return <div className="min-h-75 w-full animate-pulse bg-beige md:min-h-100" />;
 }
 
 function GridFallback({
@@ -151,7 +151,7 @@ async function RoutineCategories() {
 
   return (
     <section aria-labelledby="routine-heading" className="py-6 sm:py-10">
-      <div className="mx-auto max-w-[1500px] px-4 sm:px-15 xl:px-0">
+      <div className="mx-auto max-w-375 px-4 sm:px-15 xl:px-0">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-divider pb-3">
           <div>
             <p className="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-primary">Find your essentials</p>
@@ -182,7 +182,7 @@ async function ShopByNeed() {
 
   return (
     <section aria-labelledby="shop-by-need-heading" className="bg-background py-6 sm:py-10">
-      <div className="mx-auto max-w-[1500px] px-4 sm:px-15 xl:px-0">
+      <div className="mx-auto max-w-375 px-4 sm:px-15 xl:px-0">
         <div className="mb-5 border-b border-divider pb-3">
           <p className="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-primary">A more personal edit</p>
           <h2 id="shop-by-need-heading" className="text-2xl font-medium tracking-tight sm:text-3xl">Explore products by what matters to you</h2>

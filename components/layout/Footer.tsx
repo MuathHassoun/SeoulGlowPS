@@ -91,7 +91,7 @@ export default function Footer() {
     const settings = useFooterSettings();
 
     return (
-        <footer className="mt-16 border-t border-divider bg-text text-white">
+        <footer className="mt-16 border-t border-divider bg-text pb-[calc(6rem+env(safe-area-inset-bottom,0px))] text-white lg:pb-0">
             <div className={`${containerClass} grid gap-10 py-12 md:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16`}>
                 <FooterBrand logoUrl={settings?.logoUrl} tagline={settings?.tagline} />
 
