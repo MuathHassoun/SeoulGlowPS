@@ -55,7 +55,7 @@ export default function RootLayout({
             </Suspense>
 
             {/* Reserves space while loading. Match your real header height. */}
-            <Suspense fallback={<div className="h-16 lg:h-20" />}>
+            <Suspense fallback={<div className="h-29 sm:h-30 xl:h-20" />}>
               <Header />
             </Suspense>
 

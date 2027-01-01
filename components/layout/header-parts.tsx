@@ -14,7 +14,7 @@ export const dropdownClass =
 // No text color here, so each item sets its own
 export const dropdownItemClass = `flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium transition ${focusClass}`;
 
-export const menuLinkClass = `flex min-h-12 items-center gap-3 rounded-xl px-3 py-2.5 text-base font-medium transition-colors hover:bg-beige ${focusClass}`;
+export const menuLinkClass = `flex min-h-12 items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-[15px] font-semibold text-[#49343a] transition-all hover:border-[#eadfdc] hover:bg-[#f3e8e3] ${focusClass}`;
 
 /* ───────── Close on outside click / Escape ───────── */
 
@@ -66,7 +66,7 @@ export function MenuRow({ href, label, icon, onClick, active, end, className = '
                 onClick={onClick}
                 aria-label={ariaLabel}
                 aria-current={active ? 'page' : undefined}
-                className={`${menuLinkClass} ${active ? 'bg-rose-blush' : ''} ${className}`}
+                className={`${menuLinkClass} ${active ? 'border-[#d7b7bb] bg-[#ead0d1] text-[#874654] shadow-[0_6px_18px_rgba(135,70,84,0.08)]' : ''} ${className}`}
             >
                 {icon}
                 <span className="min-w-0 flex-1 truncate">{label}</span>

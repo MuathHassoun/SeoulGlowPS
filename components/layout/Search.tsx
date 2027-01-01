@@ -112,11 +112,11 @@ export default function Search() {
                     e.preventDefault();
                     submit(value);
                 }}
-                className="flex w-full items-center overflow-hidden rounded-full border border-divider bg-surface shadow-sm transition-shadow focus-within:border-input-border focus-within:shadow-md"
+                className="flex w-full items-center gap-1 rounded-2xl border border-divider/80 bg-surface p-1 shadow-[0_7px_22px_rgba(73,52,58,0.07)] transition-all focus-within:border-dusty-rose focus-within:shadow-[0_10px_28px_rgba(135,70,84,0.12)] xl:overflow-hidden xl:rounded-full xl:border-divider xl:p-0 xl:shadow-sm"
             >
                 <input
                     ref={inputRef}
-                    className="min-w-0 flex-1 rounded-lg bg-surface py-2 pl-4 text-sm text-text focus:border-none focus:outline-none focus:ring-0 sm:pl-6 sm:text-base md:pl-8"
+                    className="min-w-0 flex-1 rounded-xl bg-transparent py-2.5 pl-3.5 text-sm text-text placeholder:text-muted/80 focus:border-none focus:outline-none focus:ring-0 sm:pl-5 sm:text-base xl:rounded-lg xl:py-2 xl:bg-surface xl:pl-8"
                     type="text"
                     placeholder="Search products..."
                     aria-label="Search products"
@@ -137,7 +137,7 @@ export default function Search() {
                     onKeyDown={onKeyDown}
                 />
                 <button
-                    className="flex shrink-0 cursor-pointer items-center gap-2 bg-primary px-2.5 py-2.5 text-white transition hover:bg-primary-hover sm:px-4 lg:px-6"
+                    className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-xl bg-primary text-white transition hover:bg-primary-hover sm:size-11 sm:px-4 xl:flex xl:size-auto xl:rounded-none xl:px-6 xl:py-2.5"
                     type="submit"
                     aria-label="Search"
                 >

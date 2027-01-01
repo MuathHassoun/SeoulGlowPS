@@ -1,0 +1,36 @@
+/* components/layout/header.css */
+.glow-rim {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(rgb(255 250 247 / 94%), rgb(255 250 247 / 94%)) padding-box,
+    linear-gradient(115deg, var(--rose-blush), #fff 30%, var(--dusty-rose) 55%, var(--beige) 75%, var(--rose-blush)) border-box;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 4px 14px rgb(73 52 58 / 6%);
+  transition: box-shadow 250ms ease;
+}
+
+.glow-rim-lifted {
+  box-shadow: 0 14px 34px rgb(135 70 84 / 20%);
+}
+
+.store-dock {
+  bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+}
+
+.menu-sheet {
+  animation: sheet-in 260ms ease-out;
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(2rem);
+  }
+}
+
+/* Keeps page content clear of the phone dock */
+@media (width < 48rem) {
+  body:has(.store-dock-space) {
+    padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
+  }
+}
