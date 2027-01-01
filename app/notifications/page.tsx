@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function NotificationsPage() {
   return (
-    <div className={`${mulish.className} min-h-[60vh] bg-surface`}>
+    <div className={`${mulish.className} min-h-[60vh] bg-background`}>
       <NotificationsView />
     </div>
   );

@@ -13,6 +13,7 @@ export type SortKey = (typeof SORT_OPTIONS)[number]['value'];
 export const DEFAULT_SORT: SortKey = 'featured';
 
 export interface CatalogFilters {
+  q: string;
   brands: number[];
   minPrice: number | null;
   maxPrice: number | null;
@@ -56,6 +57,7 @@ export function parseFilters(raw: RawParams): CatalogFilters {
   const page = Number.isFinite(pageNum) ? Math.min(Math.max(pageNum, 1), 10000) : 1;
 
   return {
+    q: (first(raw.q) ?? '').trim().slice(0, 100),
     brands,
     minPrice,
     maxPrice,
@@ -78,6 +80,7 @@ export function parseFilters(raw: RawParams): CatalogFilters {
 
 export function toSearchParams(f: CatalogFilters): URLSearchParams {
   const p = new URLSearchParams();
+  if (f.q) p.set('q', f.q);
   if (f.brands.length) p.set('brand', f.brands.join(','));
   if (f.minPrice !== null) p.set('min', String(f.minPrice));
   if (f.maxPrice !== null) p.set('max', String(f.maxPrice));

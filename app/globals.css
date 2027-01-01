@@ -182,3 +182,21 @@
     }
   }
 }
+
+.search-scroll::-webkit-scrollbar { width: 12px; }
+.search-scroll::-webkit-scrollbar-button { display: none; }
+.search-scroll::-webkit-scrollbar-track { background: transparent; margin-block: 14px; }
+.search-scroll::-webkit-scrollbar-thumb {
+  background: var(--dusty-rose);
+  border: 4px solid var(--surface);
+  border-radius: 999px;
+}
+.search-scroll::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+/* Firefox */
+@supports not selector(::-webkit-scrollbar) {
+  .search-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--dusty-rose) transparent;
+  }
+}

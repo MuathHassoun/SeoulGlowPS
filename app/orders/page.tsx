@@ -10,8 +10,8 @@ export const metadata: Metadata = {
 
 export default function MyOrdersPage() {
   return (
-    <div className={`${mulish.className} min-h-[60vh] bg-surface`}>
-        <OrdersHistory />
+    <div className={`${mulish.className} min-h-[60vh] bg-background`}>
+      <OrdersHistory />
     </div>
   );
 }

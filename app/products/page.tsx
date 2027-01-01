@@ -64,8 +64,13 @@ async function ProductsContent({ searchParams }: PageProps) {
         <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h1 className="font-display text-balance text-3xl font-bold tracking-tight sm:text-4xl">
-              All products
+              {filters.q ? 'Search results' : 'All products'}
             </h1>
+            {filters.q && (
+              <p className="mt-2 text-sm text-muted">
+                Results for <span className="font-semibold text-text">{filters.q}</span>
+              </p>
+            )}
             <span aria-hidden className="mt-3 block h-1 w-12 rounded-full bg-primary" />
           </div>
           <p className="w-fit rounded-full border border-divider bg-surface/80 px-4 py-2 text-sm font-medium text-muted">

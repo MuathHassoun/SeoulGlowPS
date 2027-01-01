@@ -409,12 +409,21 @@ const CATEGORY_ORDER: Record<SortKey, string> = {
 
 type SqlParam = string | number | boolean | null;
 
+function productSearchCondition(term: string) {
+  return `(position(${term} in lower(p.name)) > 0
+    OR position(${term} in lower(COALESCE(p.name_ar, ''))) > 0
+    OR position(${term} in lower(COALESCE(p.name_en, ''))) > 0
+    OR position(${term} in lower(COALESCE(b.name, ''))) > 0
+    OR position(${term} in lower(c.name)) > 0)`;
+}
+
 function buildWhere(f: CatalogFilters, params: SqlParam[], conditions: string[]) {
   const push = (value: string | number) => {
     params.push(value);
     return `$${params.length}`;
   };
 
+  if (f.q) conditions.push(productSearchCondition(push(f.q.toLowerCase())));
   if (f.brands.length) {
     conditions.push(`p.brand_id IN (${f.brands.map((id) => push(id)).join(', ')})`);
   }
@@ -438,6 +447,59 @@ function buildWhere(f: CatalogFilters, params: SqlParam[], conditions: string[])
   }
 
   return { params, where: conditions.map((c) => `AND ${c}`).join('\n') };
+}
+
+export async function getProductSuggestions(term: string): Promise<string[]> {
+  await connection();
+
+  const normalizedTerm = term.trim().slice(0, 100).toLowerCase();
+
+  const rows = await query<{ name: string }>(
+    `SELECT p.name
+     FROM products p
+     JOIN categories c ON c.category_id = p.category_id
+     LEFT JOIN brands b ON b.brand_id = p.brand_id
+     ${VARIANT_LATERAL}
+     WHERE p.is_active = TRUE
+       AND vr.price IS NOT NULL
+       AND ($1::text = '' OR ${productSearchCondition('$1')})
+     ORDER BY CASE WHEN $1::text <> '' AND position($1 in lower(p.name)) = 1 THEN 0 ELSE 1 END,
+              (COALESCE(vr.stock_quantity, 0) > 0) DESC,
+              p.created_at DESC NULLS LAST,
+              p.product_id DESC,
+              lower(p.name)
+     LIMIT 8`,
+    [normalizedTerm]
+  );
+
+  return rows.map((row) => row.name);
+}
+
+export async function getBrandSuggestions(term: string): Promise<string[]> {
+  await connection();
+
+  const normalizedTerm = term.trim().slice(0, 100).toLowerCase();
+  const rows = await query<{ name: string }>(
+    `SELECT b.name
+     FROM brands b
+     JOIN products p ON p.brand_id = b.brand_id
+     ${VARIANT_LATERAL}
+     WHERE p.is_active = TRUE
+       AND vr.price IS NOT NULL
+       AND ($1::text = '' OR position($1 in lower(b.name)) > 0)
+     GROUP BY b.brand_id, b.name
+     ORDER BY CASE
+                WHEN $1::text = '' THEN 1
+                WHEN position($1 in lower(b.name)) = 1 THEN 0
+                ELSE 1
+              END,
+              COUNT(DISTINCT p.product_id) DESC,
+              lower(b.name)
+     LIMIT 5`,
+    [normalizedTerm]
+  );
+
+  return rows.map((row) => row.name);
 }
 
 function buildCategoryWhere(categoryId: number, f: CatalogFilters) {
@@ -466,6 +528,8 @@ export async function getCategoryProducts(
       `${TREE_CTE}
        SELECT COUNT(*) AS count
        FROM products p
+       JOIN categories c ON c.category_id = p.category_id
+       LEFT JOIN brands b ON b.brand_id = p.brand_id
        ${VARIANT_LATERAL}
        WHERE p.is_active = TRUE
          AND vr.price IS NOT NULL
@@ -575,6 +639,8 @@ export async function getAllProducts(
     query<{ count: string | number }>(
       `SELECT COUNT(*) AS count
        FROM products p
+       JOIN categories c ON c.category_id = p.category_id
+       LEFT JOIN brands b ON b.brand_id = p.brand_id
        ${VARIANT_LATERAL}
        WHERE p.is_active = TRUE
          AND vr.price IS NOT NULL
